@@ -138,7 +138,7 @@ const fmtDate=s=>{const d=parseISO(s);return WD[(d.getDay()+6)%7]+', '+d.getDate
 const fmtPace=sec=>Math.floor(sec/60)+':'+pad(Math.round(sec%60));
 const parseTime=t=>{if(!t)return null;const p=String(t).trim().split(':').map(Number);if(p.some(isNaN))return null;
   if(p.length===3)return p[0]*3600+p[1]*60+p[2];if(p.length===2)return p[0]*3600+p[1]*60;return null};
-const uid=()=>Math.random().toString(36).slice(2,10);
+const uid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16));
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,2800)}
 
 /* ---------- Ziele und Trainingslogik ----------
@@ -289,7 +289,7 @@ const LS='zielform.v1';
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 let saveT=null;
-function save(){clearTimeout(saveT);saveT=setTimeout(()=>{const json=JSON.stringify(S);lsSet(LS,json);store.save(json)},400)}
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{if(CLOUD){lsSet('zielform.cal',JSON.stringify(S.cal||{}));queueFlush();return}const json=JSON.stringify(S);lsSet(LS,json);store.save(json)},400)}
 function freshState(p){const plan=buildPlan(p,null);return{v:1,profile:p,...plan,ui:{tab:'woche',week:curWeek(plan)},strava:{imports:[]}}}
 function curWeek(plan){const t=iso(today());let i=plan.weeks.findIndex((w,k)=>{const n=plan.weeks[k+1];return w.start<=t&&(!n||n.start>t)});return Math.max(0,i)}
 
@@ -368,14 +368,17 @@ const STRAVA_RUN=['run','lauf','trail run','virtual run','treadmill'];
 const STRAVA_STR=['weight training','krafttraining','workout','crossfit','hiit','training'];
 function classify(t){t=(t||'').toLowerCase();if(STRAVA_RUN.some(x=>t.includes(x)))return'run';if(STRAVA_STR.some(x=>t.includes(x)))return'strength';return'other'}
 function applyActivities(acts){
-  let matched=0;
+  let matched=0;const newRows=[];
   for(const a of acts){
     if(S.strava.imports.some(x=>x.id===a.id))continue;
     const kind=classify(a.type);
     const cand=S.sessions.find(s=>s.date===a.date&&!s.done&&(kind==='run'?RUN_TYPES.includes(s.type):kind==='strength'?(s.type==='strength'||s.type==='hyrox'):false));
     if(cand){cand.done=true;cand.actual={km:a.km?Math.round(a.km*10)/10:null,min:a.min?Math.round(a.min):null,note:a.name||'',source:'Strava'};matched++}
     S.strava.imports.push({id:a.id,date:a.date,name:a.name,type:a.type,km:a.km,min:a.min,matched:cand?cand.id:null});
+    if(cand)touch(cand.id);
+    if(CLOUD&&authUser)newRows.push({id:a.id,user_id:authUser.id,date:a.date,name:a.name||'',type:a.type||'',km:a.km,min:a.min,matched_session:cand?cand.id:null});
   }
+  if(newRows.length)flushNow().then(()=>sb.from('strava_activities').upsert(newRows)).then(r=>{if(r&&r.error)toast('Import nicht gespeichert: '+r.error.message)});
   save();render();toast(acts.length+' Aktivitäten gelesen, '+matched+' Einheiten abgehakt');
 }
 function parseCSV(text){
@@ -403,36 +406,128 @@ function importCSV(text){
   applyActivities(acts);
 }
 const STANDALONE=!(window.claude&&window.claude.use);
-function stravaCfg(){try{return JSON.parse(lsGet('zielform.strava')||'{}')}catch(e){return{}}}
-function stravaSet(c){lsSet('zielform.strava',JSON.stringify(c))}
 function redirectUri(){return location.origin+location.pathname}
+let stravaStatus=null;
 function stravaConnect(){
-  const c=stravaCfg();if(!c.clientId||!c.server){toast('Bitte Client-ID und Token-Server eintragen');return}
-  const st=uid();c.state=st;stravaSet(c);
-  location.href='https://www.strava.com/oauth/authorize?client_id='+encodeURIComponent(c.clientId)+'&redirect_uri='+encodeURIComponent(redirectUri())+'&response_type=code&approval_prompt=auto&scope=read,activity:read_all&state='+st;
+  if(!CLOUD||!CFG.stravaClientId){toast('Strava ist für diese Installation noch nicht eingerichtet');return}
+  const st=uid();lsSet('zielform.stravaState',st);
+  location.href='https://www.strava.com/oauth/authorize?client_id='+encodeURIComponent(CFG.stravaClientId)+'&redirect_uri='+encodeURIComponent(redirectUri())+'&response_type=code&approval_prompt=auto&scope=read,activity:read_all&state='+st;
+}
+async function stravaCall(action,extra){
+  const {data,error}=await sb.functions.invoke('strava',{body:Object.assign({action},extra||{})});
+  if(error){let msg=error.message;try{const b=await error.context.json();msg=b.error||msg}catch(e){}throw new Error(msg)}
+  return data;
 }
 async function stravaCallback(){
-  if(!STANDALONE)return;const q=new URLSearchParams(location.search);const code=q.get('code');if(!code)return;
-  const c=stravaCfg();history.replaceState(null,'',location.pathname);
-  if(q.get('state')!==c.state){toast('Strava-Anmeldung abgebrochen (Sicherheitsprüfung)');return}
-  try{const r=await fetch(c.server.replace(/\/$/,'')+'/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
-    if(!r.ok)throw new Error(r.status);const t=await r.json();c.tokens={access:t.access_token,refresh:t.refresh_token,exp:t.expires_at};c.athlete=t.athlete&&(t.athlete.firstname||'');stravaSet(c);toast('Mit Strava verbunden');render();stravaSync()}
-  catch(e){toast('Token-Austausch fehlgeschlagen. Läuft der Token-Server?')}
+  if(!CLOUD||!authUser)return;const q=new URLSearchParams(location.search);const code=q.get('code');
+  if(!code&&!q.get('error'))return;
+  history.replaceState(null,'',location.pathname);
+  if(q.get('error')){toast('Strava-Verbindung abgelehnt');return}
+  if(q.get('state')!==lsGet('zielform.stravaState')){toast('Strava-Anmeldung abgebrochen (Sicherheitsprüfung)');return}
+  try{stravaStatus=await stravaCall('exchange',{code});toast('Mit Strava verbunden');await stravaSync()}
+  catch(e){toast('Strava-Verbindung fehlgeschlagen: '+e.message)}
 }
-async function stravaToken(){
-  const c=stravaCfg();if(!c.tokens)return null;
-  if(c.tokens.exp*1000>Date.now()+60000)return c.tokens.access;
-  const r=await fetch(c.server.replace(/\/$/,'')+'/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refresh_token:c.tokens.refresh})});
-  if(!r.ok)return null;const t=await r.json();c.tokens={access:t.access_token,refresh:t.refresh_token,exp:t.expires_at};stravaSet(c);return c.tokens.access;
-}
+async function stravaRefreshStatus(){if(!CLOUD||!authUser)return;try{stravaStatus=await stravaCall('status');if(S.ui.tab==='strava')render()}catch(e){stravaStatus={connected:false,error:e.message}}}
 async function stravaSync(){
-  try{const tok=await stravaToken();if(!tok){toast('Bitte erneut mit Strava verbinden');return}
-    const c=stravaCfg();const after=Math.floor(parseISO(S.start).getTime()/1000);
-    const r=await fetch(c.server.replace(/\/$/,'')+'/activities?after='+after+'&per_page=100',{headers:{Authorization:'Bearer '+tok}});
-    if(!r.ok)throw new Error(r.status);const list=await r.json();
-    applyActivities(list.map(a=>({id:'api-'+a.id,date:(a.start_date_local||'').slice(0,10),name:a.name,type:a.sport_type||a.type,km:a.distance/1000,min:a.moving_time/60})));
-    c.lastSync=Date.now();stravaSet(c);
-  }catch(e){toast('Strava-Abruf fehlgeschlagen')}
+  try{await flushNow();const r=await stravaCall('sync');await loadCloud(true);stravaStatus=await stravaCall('status');render();
+    toast(r.read+' Aktivitäten gelesen, '+r.matched+' Einheiten abgehakt')}
+  catch(e){toast('Strava-Abruf fehlgeschlagen: '+e.message)}
+}
+async function stravaDisconnect(){try{stravaStatus=await stravaCall('disconnect');render();toast('Strava getrennt')}catch(e){toast('Trennen fehlgeschlagen: '+e.message)}}
+
+/* ---------- Supabase: Konten und Speicher ---------- */
+const CFG=window.ZIELFORM_CONFIG||{};
+const CLOUD=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey&&window.supabase&&STANDALONE);
+let sb=null, authUser=null, planId=null, authMode='login', authMsg='', authBusy=false;
+const dirty=new Set(), removed=new Set(); let planDirty=false, flushing=Promise.resolve();
+function touch(id){if(CLOUD)dirty.add(id)}
+function drop(id){if(CLOUD){removed.add(id);dirty.delete(id)}}
+function touchPlan(){if(CLOUD)planDirty=true}
+function lsJSON(k){try{return JSON.parse(lsGet(k)||'null')}catch(e){return null}}
+const toRow=s=>({id:s.id,plan_id:planId,user_id:authUser.id,date:s.date,type:s.type,title:s.title,km:s.km,min:s.min,details:s.details||[],week:s.week==null?null:s.week,done:!!s.done,actual:s.actual||null,custom:!!s.custom});
+const fromRow=r=>({id:r.id,date:r.date,type:r.type,title:r.title,km:r.km==null?null:+r.km,min:r.min,details:r.details||[],week:r.week,done:r.done,actual:r.actual,custom:r.custom});
+async function flush(){
+  if(!CLOUD||!authUser||!S||S.profile.example)return;
+  try{
+    if(planDirty||!planId){const p=S.profile;
+      const row={goal:p.goal,race_date:p.raceDate,ref_time:p.refTime||null,current_km:p.currentKm,run_days:p.runDays,strength_days:p.strengthDays,weeks:S.weeks,start_date:S.start,updated_at:new Date().toISOString()};
+      if(planId){const {error}=await sb.from('plans').update(row).eq('id',planId);if(error)throw error}
+      else{const {data,error}=await sb.from('plans').insert(Object.assign({user_id:authUser.id,active:true},row)).select('id').single();if(error)throw error;planId=data.id;S.sessions.forEach(x=>dirty.add(x.id))}
+      planDirty=false}
+    if(removed.size){const ids=[...removed];removed.clear();const {error}=await sb.from('sessions').delete().in('id',ids);if(error)throw error}
+    if(dirty.size){const ids=new Set(dirty);dirty.clear();const rows=S.sessions.filter(x=>ids.has(x.id)).map(toRow);
+      for(let i=0;i<rows.length;i+=200){const {error}=await sb.from('sessions').upsert(rows.slice(i,i+200));if(error)throw error}}
+    setSync('Gespeichert in deinem Konto');
+  }catch(e){setSync('Speichern fehlgeschlagen: '+(e.message||e))}
+}
+function queueFlush(){flushing=flushing.then(flush);return flushing}
+function flushNow(){clearTimeout(saveT);return queueFlush()}
+async function loadCloud(keepUi){
+  const ui=S&&S.ui, cal=lsJSON('zielform.cal');
+  const {data:plans,error}=await sb.from('plans').select('*').eq('active',true).order('created_at',{ascending:false}).limit(1);
+  if(error)throw error;
+  if(!plans.length){planId=null;S=freshState(exampleProfile());S.ui.tab='ziel';if(cal)S.cal=cal;return}
+  const p=plans[0];planId=p.id;
+  const [a,b]=await Promise.all([sb.from('sessions').select('*').eq('plan_id',planId).order('date'),
+    sb.from('strava_activities').select('*').order('date',{ascending:true}).limit(500)]);
+  if(a.error)throw a.error;
+  S={v:1,profile:{goal:p.goal,raceDate:p.race_date,refTime:p.ref_time||'',currentKm:+p.current_km,runDays:p.run_days,strengthDays:p.strength_days},
+    weeks:p.weeks,start:p.start_date,sessions:a.data.map(fromRow).sort((x,y)=>x.date.localeCompare(y.date)||order(x.type)-order(y.type)),
+    ui:keepUi&&ui?ui:{tab:'woche',week:0},cal:cal||undefined,
+    strava:{imports:(b.data||[]).map(r=>({id:r.id,date:r.date,name:r.name,type:r.type,km:r.km==null?null:+r.km,min:r.min==null?null:+r.min,matched:r.matched_session}))}};
+  if(!(keepUi&&ui))S.ui.week=curWeek(S);
+}
+async function boot(){
+  S=null;render();
+  try{await loadCloud(false);setSync('Gespeichert in deinem Konto')}catch(e){S=freshState(exampleProfile());setSync('Laden fehlgeschlagen: '+(e.message||e))}
+  render();stravaCallback();stravaRefreshStatus();
+}
+async function initCloud(){
+  sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+  const {data}=await sb.auth.getSession();
+  if(data.session){authUser=data.session.user;boot()}else render();
+  sb.auth.onAuthStateChange((ev,session)=>{
+    if(ev==='PASSWORD_RECOVERY'){authUser=null;authMode='newpw';authMsg='Lege ein neues Passwort fest.';S=null;render();return}
+    if(ev==='SIGNED_OUT'){authUser=null;planId=null;S=null;stravaStatus=null;render();return}
+    if(session&&authMode!=='newpw'&&(!authUser||authUser.id!==session.user.id)){authUser=session.user;boot()}
+  });
+}
+async function authSubmit(fd){
+  const email=String(fd.get('email')||'').trim(), pw=String(fd.get('password')||'');
+  authBusy=true;authMsg='';render();
+  try{
+    if(authMode==='login'){const {error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error}
+    else if(authMode==='register'){
+      if(pw.length<8)throw new Error('Das Passwort braucht mindestens 8 Zeichen.');
+      const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:redirectUri()}});if(error)throw error;
+      if(!data.session){authMode='login';authMsg='Fast geschafft: Wir haben dir eine E-Mail geschickt. Bestätige den Link darin, dann kannst du dich anmelden.'}}
+    else if(authMode==='reset'){const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:redirectUri()});if(error)throw error;authMsg='Falls ein Konto zu dieser Adresse existiert, ist ein Link zum Zurücksetzen unterwegs.';authMode='login'}
+    else if(authMode==='newpw'){if(pw.length<8)throw new Error('Das Passwort braucht mindestens 8 Zeichen.');const {data,error}=await sb.auth.updateUser({password:pw});if(error)throw error;authMode='login';authMsg='';authUser=data.user;boot();authBusy=false;return}
+  }catch(e){authMsg=authError(e)}
+  authBusy=false;if(!authUser)render();
+}
+function authError(e){const m=(e&&e.message)||String(e);
+  if(/Invalid login credentials/i.test(m))return'E-Mail oder Passwort stimmt nicht.';
+  if(/Email not confirmed/i.test(m))return'Bitte bestätige zuerst deine E-Mail-Adresse über den Link in der Bestätigungsmail.';
+  if(/already registered/i.test(m))return'Zu dieser E-Mail gibt es schon ein Konto. Melde dich an oder setze das Passwort zurück.';
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m))return'Keine Verbindung zum Server. Prüfe deine Internetverbindung.';
+  if(/rate limit/i.test(m))return'Zu viele Versuche. Bitte warte kurz und versuche es dann erneut.';
+  return m}
+function viewAuth(){
+  const t={login:['Anmelden','Anmelden'],register:['Konto erstellen','Registrieren'],reset:['Passwort vergessen','Link senden'],newpw:['Neues Passwort','Passwort speichern']}[authMode];
+  return `<div class="bib"><div><div class="eyebrow">Zielform · Trainingsplan</div><div class="goal">Dein Ziel</div>
+      <div class="muted">Marathon, Halbmarathon, 10 km oder Hyrox. Plan erstellen, Einheiten abhaken, in den Kalender übernehmen.</div></div></div>
+    <form class="card" data-act="auth" style="max-width:440px;width:100%;margin:0 auto">
+      <h2>${t[0]}</h2>
+      ${authMode!=='newpw'?`<label class="f">E-Mail<input type="email" id="au-email" name="email" autocomplete="email" required></label>`:''}
+      ${authMode!=='reset'?`<label class="f">Passwort<input type="password" id="au-pw" name="password" autocomplete="${authMode==='login'?'current-password':'new-password'}" minlength="${authMode==='login'?1:8}" required></label>`:''}
+      ${authMsg?`<p class="note">${esc(authMsg)}</p>`:''}
+      <button class="primary" type="submit" ${authBusy?'disabled':''}>${authBusy?'Einen Moment …':t[1]}</button>
+      <div class="row" style="font-size:.88rem">
+        ${authMode==='login'?`<button type="button" data-act="authmode" data-m="register">Neues Konto erstellen</button><button type="button" data-act="authmode" data-m="reset">Passwort vergessen?</button>`
+          :authMode==='newpw'?'':`<button type="button" data-act="authmode" data-m="login">Zurück zur Anmeldung</button>`}
+      </div>
+    </form>`;
 }
 
 /* ---------- Ansicht ---------- */
@@ -441,7 +536,10 @@ function stats(){
   return{total:all.length,done:all.filter(s=>s.done).length,due:due.length,dueDone:due.filter(s=>s.done).length};
 }
 function render(){
-  const app=document.getElementById('app'), p=S.profile, g=GOALS[p.goal];
+  const app=document.getElementById('app');
+  if(CLOUD&&!authUser){app.innerHTML=viewAuth();return}
+  if(!S){app.innerHTML='<div class="bib"><div><div class="eyebrow">Zielform</div><div class="goal">Lädt …</div></div></div>';return}
+  const p=S.profile, g=GOALS[p.goal];
   const days=Math.round((parseISO(p.raceDate)-today())/DAY), st=stats();
   const pct=st.total?Math.round(st.done/st.total*100):0;
   const tab=S.ui.tab;
@@ -453,7 +551,8 @@ function render(){
     <div class="bar" role="img" aria-label="${pct} Prozent erledigt"><i style="width:${pct}%"></i></div>
     <div class="foot num"><span>${st.done} von ${st.total} Einheiten erledigt</span><span>Bis heute: ${st.dueDone}/${st.due}</span><span id="sync">${esc(syncMsg)}</span></div>
   </div>
-  ${p.example?`<div class="note"><b>Beispielplan.</b> Marathon in rund vier Monaten, 35 km pro Woche als Ausgangslage. Unter „Ziel“ stellst du dein eigenes Ziel ein.</div>`:''}
+  ${p.example?(CLOUD?`<div class="note"><b>Willkommen!</b> Du siehst einen Beispielplan. Lege unter „Ziel“ dein eigenes Ziel fest, dann wird dein Plan in deinem Konto gespeichert.</div>`
+    :`<div class="note"><b>Beispielplan.</b> Marathon in rund vier Monaten, 35 km pro Woche als Ausgangslage. Unter „Ziel“ stellst du dein eigenes Ziel ein.</div>`):''}
   <nav class="tabs" role="tablist">${[['woche','Woche'],['plan','Plan'],['kalender','Kalender'],['strava','Strava'],['ziel','Ziel']].map(([k,l])=>`<button role="tab" data-act="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')}</nav>
   <section class="panel">${tab==='woche'?viewWeek():tab==='plan'?viewPlan():tab==='kalender'?viewCal():tab==='strava'?viewStrava():viewGoal()}</section>`;
 }
@@ -567,30 +666,24 @@ function viewCal(){
   </div>`;
 }
 function viewStrava(){
-  const c=stravaCfg(),imp=S.strava.imports.slice(-12).reverse();
-  return `<div class="card"><div class="weekhead"><h2>Strava</h2>${c.tokens?'<span class="pill ok">verbunden</span>':'<span class="pill">nicht verbunden</span>'}</div>
-    ${STANDALONE?`<div class="grid">
-        <label class="f">Client-ID<input id="st-id" value="${esc(c.clientId||'')}" placeholder="z. B. 123456"></label>
-        <label class="f">Token-Server-URL<input id="st-srv" value="${esc(c.server||'')}" placeholder="https://zielform-strava.….workers.dev"></label></div>
-      <div class="row"><button data-act="stsave">Speichern</button><button class="primary" data-act="stconnect">Mit Strava verbinden</button><button data-act="stsync" ${c.tokens?'':'disabled'}>Aktivitäten abrufen</button></div>
-      <p class="status">Weiterleitungs-Adresse: <code>${esc(redirectUri())}</code>${c.lastSync?' · zuletzt abgerufen '+new Date(c.lastSync).toLocaleString('de-DE'):''}</p>`
-    :`<div class="note"><b>Direkte Verbindung folgt in der gehosteten Version.</b> Strava schickt dich nach dem Login an eine feste Web-Adresse zurück. Diese Vorschau kann das nicht empfangen. Der fertige Code für den Login liegt bei (siehe Anleitung unten).</div>`}
-    <h3>Aktivitäten importieren (geht schon jetzt)</h3>
-    <p class="muted">Strava-Datenexport herunterladen (Einstellungen › Mein Konto › „Konto herunterladen oder löschen“ › „Anfrage senden“). Aus der ZIP die Datei <code>activities.csv</code> hier auswählen. Läufe werden passenden geplanten Läufen am selben Tag zugeordnet und abgehakt.</p>
+  const imp=S.strava.imports.slice(-12).reverse(), st=stravaStatus;
+  let top;
+  if(CLOUD&&CFG.stravaClientId){
+    top=st&&st.connected
+      ?`<p>Verbunden${st.athlete?' als <b>'+esc(st.athlete)+'</b>':''}.${st.last_sync?' Zuletzt abgerufen '+esc(new Date(st.last_sync).toLocaleString('de-DE'))+'.':''}</p>
+        <div class="row"><button class="primary" data-act="stsync">Aktivitäten abrufen</button><button data-act="stdisc">Verbindung trennen</button></div>`
+      :`<p class="muted">Verbinde dein Strava-Konto. Danach werden Läufe und Krafteinheiten automatisch den geplanten Einheiten am selben Tag zugeordnet und abgehakt.</p>
+        <div class="row"><button class="primary" data-act="stconnect">Mit Strava verbinden</button></div>${st&&st.error?`<p class="status">${esc(st.error)}</p>`:''}`;
+  }else if(CLOUD){top=`<div class="note"><b>Strava-Login ist für diese Installation noch nicht eingerichtet.</b> Der Import per Datei funktioniert schon.</div>`}
+  else{top=`<div class="note"><b>Der direkte Strava-Login funktioniert in der Web-App mit Konto.</b> Hier geht der Import per Datei.</div>`}
+  return `<div class="card"><div class="weekhead"><h2>Strava</h2>${st&&st.connected?'<span class="pill ok">verbunden</span>':'<span class="pill">nicht verbunden</span>'}</div>
+    ${top}
+    <h3>Aktivitäten aus Datei importieren</h3>
+    <p class="muted">Strava-Datenexport herunterladen (Einstellungen › Mein Konto › „Konto herunterladen oder löschen“ › „Anfrage senden“). Aus der ZIP die Datei <code>activities.csv</code> hier auswählen.</p>
     <label class="f">activities.csv<input type="file" id="st-csv" accept=".csv,text/csv" data-act="csv"></label>
   </div>
   ${imp.length?`<div class="card"><h3>Zuletzt importiert</h3><div class="tablewrap"><table class="num"><thead><tr><th>Datum</th><th>Name</th><th>Art</th><th>km</th><th>Zugeordnet</th></tr></thead><tbody>
-    ${imp.map(a=>`<tr><td>${a.date?esc(fmtDate(a.date)):''}</td><td>${esc(a.name)}</td><td>${esc(a.type)}</td><td>${a.km?Math.round(a.km*10)/10:'–'}</td><td>${a.matched?'ja':'ungeplant'}</td></tr>`).join('')}</tbody></table></div></div>`:''}
-  <div class="card"><h3>Was du für die Strava-Verbindung selbst anlegen musst</h3>
-    <ol class="steps">
-      <li>Auf <a href="https://www.strava.com/settings/api" target="_blank" rel="noopener">strava.com/settings/api</a> eine API-Anwendung erstellen. Name z. B. „Zielform“, Kategorie „Training“, Website beliebig.</li>
-      <li><b>Authorization Callback Domain:</b> die Domain, unter der die App läuft (z. B. <code>deinname.github.io</code>). Für lokale Tests <code>localhost</code>.</li>
-      <li>Notieren: <b>Client ID</b> (darf in die App) und <b>Client Secret</b> (geheim, gehört nur auf den Token-Server).</li>
-      <li>Token-Server einrichten: <code>strava-worker.js</code> als Cloudflare Worker (kostenlos) mit den Geheimnissen <code>STRAVA_CLIENT_ID</code>, <code>STRAVA_CLIENT_SECRET</code>, <code>ALLOWED_ORIGIN</code>.</li>
-      <li>Worker-URL und Client-ID hier eintragen, dann „Mit Strava verbinden“.</li>
-    </ol>
-    <p class="muted" style="font-size:.85rem">Neue Strava-Apps sind auf einen Sportler (dich) beschränkt. Für eine private App reicht das.</p>
-  </div>`;
+    ${imp.map(a=>`<tr><td>${a.date?esc(fmtDate(a.date)):''}</td><td>${esc(a.name)}</td><td>${esc(a.type)}</td><td>${a.km?Math.round(a.km*10)/10:'–'}</td><td>${a.matched?'ja':'ungeplant'}</td></tr>`).join('')}</tbody></table></div></div>`:''}`;
 }
 function viewGoal(){
   const p=S.profile,g=GOALS[p.goal];
@@ -612,7 +705,10 @@ function viewGoal(){
     <li>Umfang steigt höchstens 10 % pro Woche, jede 4. Woche ist eine Entlastungswoche.</li>
     <li>Hyrox ersetzt eine Tempoeinheit durch Kompromissläufe (Lauf plus Station) und eine Krafteinheit durch Stationstraining.</li>
   </ol><p class="muted" style="font-size:.85rem">Allgemeine Trainingsvorgaben, kein Ersatz für ärztliche Abklärung oder einen persönlichen Coach.</p></div>
-  <div class="card"><h3>Daten</h3><div class="row"><button type="button" data-act="reset">Alles zurücksetzen</button></div><p class="status" id="reset-msg"></p></div>`;
+  ${CLOUD?`<div class="card"><h3>Konto</h3><p>Angemeldet als <b>${esc(authUser.email||'')}</b></p>
+    <div class="row"><button type="button" data-act="logout">Abmelden</button><button type="button" data-act="delacc">Konto löschen</button></div>
+    <p class="status">Beim Löschen werden dein Konto, alle Pläne, Einheiten und die Strava-Verbindung endgültig entfernt.</p></div>`
+  :`<div class="card"><h3>Daten</h3><div class="row"><button type="button" data-act="reset">Alles zurücksetzen</button></div></div>`}`;
 }
 
 /* ---------- Ereignisse ---------- */
@@ -620,18 +716,22 @@ const app=document.getElementById('app');
 app.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='FORM'||b.tagName==='SELECT'||(b.tagName==='INPUT'&&b.type!=='checkbox'))return;
   const a=b.dataset.act,id=b.dataset.id;
-  if(a==='tab'){S.ui.tab=b.dataset.tab;save();render()}
-  else if(a==='toggle'){const s=S.sessions.find(x=>x.id===id);s.done=b.checked;if(!s.done&&s.actual&&s.actual.source!=='Strava')s.actual=null;save();render()}
-  else if(a==='wk'){const d=+b.dataset.d;S.ui.week=d===0?curWeek(S):clamp(S.ui.week+d,0,S.weeks.length-1);save();render()}
-  else if(a==='goweek'){S.ui.week=+b.dataset.w;S.ui.tab='woche';save();render();window.scrollTo(0,0)}
+  if(a==='tab'){S.ui.tab=b.dataset.tab;if(!CLOUD)save();render();if(S.ui.tab==='strava'&&CLOUD&&!stravaStatus)stravaRefreshStatus()}
+  else if(a==='toggle'){const s=S.sessions.find(x=>x.id===id);s.done=b.checked;if(!s.done&&s.actual&&s.actual.source!=='Strava')s.actual=null;touch(s.id);save();render()}
+  else if(a==='wk'){const d=+b.dataset.d;S.ui.week=d===0?curWeek(S):clamp(S.ui.week+d,0,S.weeks.length-1);if(!CLOUD)save();render()}
+  else if(a==='goweek'){S.ui.week=+b.dataset.w;S.ui.tab='woche';if(!CLOUD)save();render();window.scrollTo(0,0)}
   else if(a==='ics1'){const s=S.sessions.find(x=>x.id===id);deliverICS([s],'training-'+s.date)}
   else if(a==='icsw'){const wk=S.weeks[S.ui.week];deliverICS(S.sessions.filter(s=>s.date>=wk.start&&s.date<iso(addDays(parseISO(wk.start),7))),'training-woche-'+(S.ui.week+1))}
   else if(a==='icsall'){deliverICS(calList(),'trainingsplan-'+S.profile.goal)}
   else if(a==='icscopy'){const txt=buildICS(calList(),S.cal);navigator.clipboard.writeText(txt).then(()=>toast('Kalendertext kopiert. Als .ics-Datei speichern und öffnen.')).catch(()=>toast('Kopieren nicht möglich'))}
-  else if(a==='del'){S.sessions=S.sessions.filter(x=>x.id!==id);save();render()}
-  else if(a==='stsave'){const c=stravaCfg();c.clientId=document.getElementById('st-id').value.trim();c.server=document.getElementById('st-srv').value.trim();stravaSet(c);toast('Gespeichert')}
-  else if(a==='stconnect'){const c=stravaCfg();c.clientId=document.getElementById('st-id').value.trim();c.server=document.getElementById('st-srv').value.trim();stravaSet(c);stravaConnect()}
-  else if(a==='stsync')stravaSync();
+  else if(a==='del'){S.sessions=S.sessions.filter(x=>x.id!==id);drop(id);save();render()}
+  else if(a==='stconnect')stravaConnect();
+  else if(a==='stsync'){b.disabled=true;b.textContent='Wird abgerufen …';stravaSync()}
+  else if(a==='stdisc')stravaDisconnect();
+  else if(a==='authmode'){authMode=b.dataset.m;authMsg='';render()}
+  else if(a==='logout'){flushNow().then(()=>sb.auth.signOut())}
+  else if(a==='delacc'){if(b.dataset.armed){b.disabled=true;b.textContent='Wird gelöscht …';sb.functions.invoke('delete-account',{body:{}}).then(({error})=>{if(error)throw error;return sb.auth.signOut()}).then(()=>toast('Konto gelöscht')).catch(e=>{toast('Löschen fehlgeschlagen: '+(e.message||e));render()})}
+    else{b.dataset.armed='1';b.textContent='Wirklich endgültig löschen? Nochmal tippen'}}
   else if(a==='reset'){if(b.dataset.armed){S=freshState(exampleProfile());save();render();toast('Zurückgesetzt')}else{b.dataset.armed='1';b.textContent='Wirklich zurücksetzen? Nochmal tippen';}}
 });
 function calList(){const o=S.cal||{},t=iso(today());let l=S.sessions;
@@ -642,30 +742,35 @@ app.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.act==='calopt'){S.cal=S.cal||{};S.cal[t.name]=t.type==='checkbox'?t.checked:t.name==='alarm'?+t.value:t.value;save()}
   else if(t.dataset.act==='goalsel'){const g=GOALS[t.value];document.getElementById('g-ref-l').firstChild.textContent=g.refLabel;const r=document.getElementById('g-ref');r.placeholder=g.refDefault;r.value=g.refDefault}
+  else if(t.dataset.act==='csv'&&t.files[0]&&S.profile.example&&CLOUD){toast('Lege zuerst unter „Ziel“ deinen Plan an');t.value=''}
   else if(t.dataset.act==='csv'&&t.files[0]){const fr=new FileReader();fr.onload=()=>importCSV(String(fr.result));fr.readAsText(t.files[0])}
 });
 app.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,a=f.dataset.act,fd=new FormData(f);
+  if(a==='auth'){authSubmit(fd);return}
   if(a==='log'){const s=S.sessions.find(x=>x.id===f.dataset.id);const num=k=>fd.get(k)===''?null:+fd.get(k);
     s.actual={km:num('km')??s.km,min:num('min')??s.min,rpe:num('rpe'),note:fd.get('note')||'',source:''};s.done=true;
     const nd=fd.get('date');if(nd&&nd!==s.date){s.date=nd;S.sessions.sort((x,y)=>x.date.localeCompare(y.date))}
-    save();render();toast('Eingetragen')}
+    touch(s.id);save();render();toast('Eingetragen')}
   else if(a==='add'){const det=String(fd.get('det')||'').split('\n').map(x=>x.trim()).filter(Boolean);
-    S.sessions.push({id:uid(),custom:true,date:fd.get('date'),type:fd.get('type'),title:fd.get('title'),km:fd.get('km')?+fd.get('km'):null,min:+fd.get('min')||45,details:det,done:false,actual:null});
+    const nid=uid();touch(nid);S.sessions.push({id:nid,custom:true,date:fd.get('date'),type:fd.get('type'),title:fd.get('title'),km:fd.get('km')?+fd.get('km'):null,min:+fd.get('min')||45,details:det,done:false,actual:null});
     S.sessions.sort((x,y)=>x.date.localeCompare(y.date));save();render();toast('Einheit hinzugefügt')}
   else if(a==='goal'){const p={goal:fd.get('goal'),raceDate:fd.get('raceDate'),refTime:String(fd.get('refTime')||'').trim(),currentKm:+fd.get('currentKm')||20,runDays:+fd.get('runDays'),strengthDays:+fd.get('strengthDays'),example:false};
     if(parseISO(p.raceDate)<today()){toast('Das Wettkampfdatum liegt in der Vergangenheit');return}
     if(p.refTime&&!parseTime(p.refTime)){toast('Zeit bitte als h:mm:ss eingeben, z. B. 3:45:00');return}
-    const plan=buildPlan(p,S.sessions);Object.assign(S,{profile:p},plan);S.strava=S.strava||{imports:[]};S.ui.week=curWeek(S);S.ui.tab='woche';save();render();
+    const oldIds=S.profile.example?[]:S.sessions.map(x=>x.id);const plan=buildPlan(p,S.profile.example?null:S.sessions);Object.assign(S,{profile:p},plan);
+    const keep=new Set(plan.sessions.map(x=>x.id));oldIds.filter(i=>!keep.has(i)).forEach(drop);plan.sessions.forEach(x=>touch(x.id));touchPlan();S.strava=S.strava||{imports:[]};S.ui.week=curWeek(S);S.ui.tab='woche';save();render();
     toast('Plan für '+GOALS[p.goal].label+' berechnet: '+plan.weeks.length+' Wochen')}
 });
 
 /* ---------- Start ---------- */
-try{const raw=lsGet(LS);if(raw){const st=JSON.parse(raw);if(st&&st.profile&&st.sessions)S=st}}catch(e){}
-if(!S)S=freshState(exampleProfile());
-S.strava=S.strava||{imports:[]};
-render();
-initStore();
-stravaCallback();
+if(CLOUD){initCloud()}
+else{
+  try{const raw=lsGet(LS);if(raw){const st=JSON.parse(raw);if(st&&st.profile&&st.sessions)S=st}}catch(e){}
+  if(!S)S=freshState(exampleProfile());
+  S.strava=S.strava||{imports:[]};
+  render();
+  initStore();
+}
 })();
 </script>

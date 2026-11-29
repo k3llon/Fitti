@@ -11,6 +11,8 @@ cat <<'HEAD'
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Zielform">
 <meta name="theme-color" content="#c8432b">
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
 </head><body>
 HEAD
