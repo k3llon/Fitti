@@ -1,0 +1,671 @@
+<title>Zielform</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: Startnummer-Kopf mit Countdown, darunter Reiter; Woche als Tagesliste, Plan als Volumen-Balken + Tabelle. */
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --surface-2:#f5f7f9; --line:#d5dbe2;
+  --fg:#16202b; --muted:#5b6876; --accent:#c8432b; --accent-ink:#ffffff;
+  --easy:#2a8c82; --quality:#c8432b; --long:#3f51b5; --strength:#b7791f; --hyrox:#7b3fa0; --race:#16202b;
+  --ok:#2f855a; --warn:#b7791f;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#18212b; --surface-2:#1e2935; --line:#2c3a48;
+  --fg:#e6ebf0; --muted:#97a4b2; --accent:#ec6a4f; --accent-ink:#10161d;
+  --easy:#4fb8ac; --quality:#ec6a4f; --long:#8193f0; --strength:#e0a447; --hyrox:#b882dc; --race:#e6ebf0;
+  --ok:#5fc08a; --warn:#e0a447; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#18212b; --surface-2:#1e2935; --line:#2c3a48;
+  --fg:#e6ebf0; --muted:#97a4b2; --accent:#ec6a4f; --accent-ink:#10161d;
+  --easy:#4fb8ac; --quality:#ec6a4f; --long:#8193f0; --strength:#e0a447; --hyrox:#b882dc; --race:#e6ebf0;
+  --ok:#5fc08a; --warn:#e0a447; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3,h4{font-family:var(--display);letter-spacing:.01em;margin:0;text-wrap:balance;line-height:1.1}
+h2{font-size:1.6rem} h3{font-size:1.25rem} h4{font-size:1.15rem;font-weight:700}
+p{margin:0}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono);font-size:.9em}
+button,.btn{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 14px;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%;min-width:0}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);font-weight:500;min-width:0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Startnummer */
+.bib{background:var(--surface);border:2px solid var(--fg);border-radius:14px;padding:16px 20px;display:grid;grid-template-columns:1fr auto;gap:8px 20px;position:relative;overflow:hidden}
+.bib::before,.bib::after{content:"";position:absolute;top:10px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:1.5px solid var(--line)}
+.bib::before{left:10px}.bib::after{right:10px}
+.bib .eyebrow{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.bib .goal{font-family:var(--display);font-weight:800;font-size:clamp(2rem,7vw,3rem);line-height:1;color:var(--accent);text-transform:uppercase}
+.bib .count{text-align:right;align-self:end}
+.bib .count b{font-family:var(--display);font-size:clamp(2.2rem,8vw,3.4rem);line-height:1;display:block}
+.bib .bar{grid-column:1/-1;height:8px;background:var(--surface-2);border-radius:4px;overflow:hidden}
+.bib .bar i{display:block;height:100%;background:var(--ok)}
+.bib .foot{grid-column:1/-1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.85rem;color:var(--muted)}
+.note{background:var(--surface-2);border:1px dashed var(--line);border-radius:10px;padding:10px 14px;font-size:.88rem;color:var(--muted)}
+.note b{color:var(--fg)}
+
+nav.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px;overflow-x:auto;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav.tabs button{border:0;background:transparent;flex:1;white-space:nowrap;padding:8px 10px;color:var(--muted)}
+nav.tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+
+.panel{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+
+/* Woche */
+.weekhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.phase{display:inline-block;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.day{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:start}
+.day .dl{font-family:var(--display);font-weight:700;font-size:1.1rem;line-height:1.1;padding-top:12px}
+.day .dl small{display:block;font-family:var(--body);font-weight:400;font-size:.75rem;color:var(--muted)}
+.day.today .dl{color:var(--accent)}
+.day .stack{display:flex;flex-direction:column;gap:8px;min-width:0}
+.rest{color:var(--muted);font-size:.88rem;padding:12px 0;border-top:1px dashed var(--line)}
+.sess{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c,var(--easy));border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:28px 1fr;gap:10px;min-width:0}
+.sess.t-easy{--c:var(--easy)}.sess.t-interval,.sess.t-tempo{--c:var(--quality)}.sess.t-long{--c:var(--long)}.sess.t-strength{--c:var(--strength)}.sess.t-hyrox{--c:var(--hyrox)}.sess.t-race{--c:var(--race)}
+.sess input[type=checkbox]{width:22px;height:22px;accent-color:var(--ok);margin-top:2px}
+.sess.done h4{text-decoration:line-through;text-decoration-color:var(--muted)}
+.sess .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);align-items:center}
+.tag{font-weight:600;color:var(--c);text-transform:uppercase;letter-spacing:.08em;font-size:.72rem}
+.sess ul{margin:6px 0 0;padding-left:18px;font-size:.9rem}
+.sess details summary{cursor:pointer;font-size:.85rem;color:var(--muted);margin-top:4px}
+.sess .log{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.actual{font-size:.82rem;color:var(--ok);font-weight:500}
+.sumrow{display:flex;gap:18px;flex-wrap:wrap;font-size:.9rem}
+.sumrow b{font-family:var(--display);font-size:1.4rem}
+
+/* Plan */
+.chart{overflow-x:auto}
+.chart svg{display:block;min-width:520px;width:100%;height:auto}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+tr.cur td{background:var(--surface-2);font-weight:600}
+td button{padding:3px 10px;font-size:.82rem}
+.paces{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.paces div{background:var(--surface-2);border-radius:8px;padding:8px 10px}
+.paces span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.paces b{font-family:var(--mono);font-size:1.05rem}
+
+ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+code{font-family:var(--mono);font-size:.85em;background:var(--surface-2);padding:1px 5px;border-radius:4px;word-break:break-all}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:500;z-index:20;max-width:calc(100% - 32px)}
+.status{font-size:.82rem;color:var(--muted)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.78rem;font-weight:600;background:var(--surface-2);border:1px solid var(--line)}
+.pill.ok{color:var(--ok);border-color:var(--ok)}
+@media (max-width:480px){.day{grid-template-columns:1fr}.day .dl{padding-top:0;display:flex;gap:8px;align-items:baseline}.day .dl small{display:inline}}
+@media (prefers-reduced-motion:no-preference){.bib .bar i{transition:width .4s ease}}
+</style>
+
+<div class="wrap" id="app">
+  <div class="bib" id="bib">
+    <div><div class="eyebrow">Zielform · Trainingsplan</div><div class="goal">Lädt …</div></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- Hilfen ---------- */
+const DAY=864e5, WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
+const MONTHS=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseISO=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
+const mondayOf=d=>addDays(d,-((d.getDay()+6)%7));
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const r05=v=>Math.round(v*2)/2;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate=s=>{const d=parseISO(s);return WD[(d.getDay()+6)%7]+', '+d.getDate()+'. '+MONTHS[d.getMonth()]};
+const fmtPace=sec=>Math.floor(sec/60)+':'+pad(Math.round(sec%60));
+const parseTime=t=>{if(!t)return null;const p=String(t).trim().split(':').map(Number);if(p.some(isNaN))return null;
+  if(p.length===3)return p[0]*3600+p[1]*60+p[2];if(p.length===2)return p[0]*3600+p[1]*60;return null};
+const uid=()=>Math.random().toString(36).slice(2,10);
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,2800)}
+
+/* ---------- Ziele und Trainingslogik ----------
+   ANNAHMEN (fachlich, bitte prüfen):
+   - Wochenumfang steigt höchstens 10 % pro Woche, jede 4. Woche Entlastung (−20 %).
+   - Phasen: Grundlage ~40 %, Aufbau ~35 %, Spitze ~25 % der Aufbauwochen, danach Tapering.
+   - Tempi per Riegel-Formel (t2 = t1·(d2/d1)^1.06) aus der Ziel- bzw. Referenzzeit.
+   - Plan dauert höchstens 24 Wochen; bei mehr Zeit beginnt er 24 Wochen vor dem Wettkampf. */
+const GOALS={
+  marathon:{label:'Marathon',km:42.195,peakF:1.6,peakMin:45,peakMax:85,longShare:.32,longMax:32,taper:3,refLabel:'Zielzeit Marathon (h:mm:ss)',refDefault:'3:45:00'},
+  half:{label:'Halbmarathon',km:21.0975,peakF:1.5,peakMin:30,peakMax:60,longShare:.3,longMax:20,taper:2,refLabel:'Zielzeit Halbmarathon (h:mm:ss)',refDefault:'1:50:00'},
+  ten:{label:'10 km',km:10,peakF:1.4,peakMin:25,peakMax:50,longShare:.28,longMax:16,taper:1,refLabel:'Zielzeit 10 km (h:mm:ss)',refDefault:'0:50:00'},
+  hyrox:{label:'Hyrox',km:8,refKm:10,peakF:1.3,peakMin:20,peakMax:40,longShare:.3,longMax:14,taper:1,refLabel:'Aktuelle 10-km-Zeit (h:mm:ss)',refDefault:'0:52:00'}
+};
+const TYPE_LABEL={easy:'Locker',interval:'Intervalle',tempo:'Tempo',long:'Langer Lauf',strength:'Kraft',hyrox:'Hyrox',race:'Wettkampf'};
+const RUN_TYPES=['easy','interval','tempo','long','race'];
+
+function paces(p){
+  const g=GOALS[p.goal], ref=parseTime(p.refTime); if(!ref)return null;
+  const rk=g.refKm||g.km; const at=d=>ref*Math.pow(d/rk,1.06)/d;
+  const m=at(42.195), hm=at(21.0975), k10=at(10), k5=at(5);
+  return {easyLo:m*1.12,easyHi:m*1.25,mrt:m,hmrt:hm,k10,k5,thr:(k10+hm)/2,race:p.goal==='hyrox'?null:at(g.km)};
+}
+const pz=(P,key)=>P?' @ '+fmtPace(P[key])+' min/km':'';
+const easyTxt=P=>P?fmtPace(P.easyLo)+'–'+fmtPace(P.easyHi)+' min/km':'Gefühl 4/10, Unterhaltung möglich';
+
+function layout(n){return({3:[[1,'q1'],[3,'easy'],[6,'long']],4:[[1,'q1'],[3,'q2'],[5,'easy'],[6,'long']],
+  5:[[0,'easy'],[1,'q1'],[3,'q2'],[5,'easy'],[6,'long']],6:[[0,'easy'],[1,'q1'],[2,'easy'],[3,'q2'],[5,'easy'],[6,'long']]})[n]}
+const STRENGTH_DAYS={0:[],1:[2],2:[2,4],3:[0,2,4]};
+
+function q1(ph,w,P,goal){
+  if(ph==='Grundlage')return{type:'interval',title:'Fahrtspiel 8 × 1 min',d:['15 min einlaufen','8 × 1 min zügig (Gefühl 7/10), 2 min locker traben','10 min auslaufen']};
+  if(ph==='Aufbau'){const o=[['5 × 1000 m',1000,5],['6 × 800 m',800,6],['4 × 1200 m',1200,4]][w%3];
+    return{type:'interval',title:'Intervalle '+o[0],d:['15 min einlaufen + 3 Steigerungen',o[0]+pz(P,'k5')+', 2–3 min Trabpause','10 min auslaufen']}}
+  if(ph==='Spitze'){const o=[['6 × 1000 m','k5'],['3 × 2000 m','k10'],['5 × 1200 m','k5']][w%3];
+    return{type:'interval',title:'Intervalle '+o[0],d:['15 min einlaufen + 3 Steigerungen',o[0]+pz(P,o[1])+', 2–3 min Trabpause','10 min auslaufen']}}
+  if(ph==='Tapering')return{type:'interval',title:'Kurze Intervalle 4 × 800 m',d:['15 min einlaufen','4 × 800 m'+pz(P,'k5')+', 2 min Trabpause','10 min auslaufen','Frisch bleiben, nicht ausbelasten']};
+  return{type:'tempo',title:'Aktivierung 3 × 1 km',d:['15 min einlaufen','3 × 1 km'+(P&&P.race?pz(P,'race'):' im Renntempo')+', 2 min Trab','10 min auslaufen']};
+}
+function q2(ph,w,P,goal){
+  if(goal==='hyrox'&&(ph==='Aufbau'||ph==='Spitze')){
+    return ph==='Aufbau'
+      ?{type:'hyrox',title:'Kompromisslauf 6 × (1 km + Station)',d:['10 min einlaufen','6 Runden: 1 km'+pz(P,'thr')+', dann direkt eine Station','Stationen abwechselnd: 25 Wall Balls · 20 m Burpee Broad Jumps · 25 m Sandbag Lunges','10 min auslaufen'],km:8}
+      :{type:'hyrox',title:'Kompromisslauf 8 × (1 km + Station)',d:['10 min einlaufen','8 Runden: 1 km im Wettkampfgefühl + Station in Hyrox-Reihenfolge, halbe Wiederholungen','SkiErg 500 m · Sled Push 25 m · Sled Pull 25 m · Burpee Broad Jumps 40 m · Rudern 500 m · Farmers Carry 100 m · Sandbag Lunges 50 m · Wall Balls 50','10 min auslaufen'],km:10}}
+  if(ph==='Grundlage')return{type:'tempo',title:'Lockerer Lauf + 6 Steigerungen',d:['Locker '+easyTxt(P),'Am Ende 6 × 20 s Steigerung, volle Erholung dazwischen']};
+  if(ph==='Aufbau')return{type:'tempo',title:'Tempodauerlauf 3 × 10 min',d:['15 min einlaufen','3 × 10 min'+pz(P,'thr')+' (Schwelle), 2 min Trab','10 min auslaufen']};
+  if(ph==='Spitze'){
+    if(goal==='marathon'){const k=[10,12,14][w%3];return{type:'tempo',title:'Marathontempo '+k+' km',d:['2 km einlaufen',k+' km'+pz(P,'mrt')+' (Marathon-Renntempo)','2 km auslaufen','Verpflegung wie im Wettkampf testen'],km:k+4}}
+    if(goal==='half')return{type:'tempo',title:'2 × 5 km im HM-Tempo',d:['2 km einlaufen','2 × 5 km'+pz(P,'hmrt')+', 3 min Trab','2 km auslaufen'],km:15};
+    return{type:'tempo',title:'3 × 3 km im 10-km-Tempo',d:['2 km einlaufen','3 × 3 km'+pz(P,'k10')+', 3 min Trab','2 km auslaufen'],km:14};
+  }
+  if(ph==='Tapering')return{type:'tempo',title:'Schwelle 2 × 8 min',d:['15 min einlaufen','2 × 8 min'+pz(P,'thr')+', 2 min Trab','10 min auslaufen']};
+  return null;
+}
+function longRun(ph,w,P,goal,km){
+  const base={type:'long',title:'Langer Lauf '+km+' km',d:['Gleichmäßig locker '+easyTxt(P),'Trinken und Gel ab 60 min üben']};
+  if(ph==='Aufbau'&&goal==='marathon'&&w%2===1)base.d=['Locker '+easyTxt(P),'Letzte 4 km'+(P?pz(P,'mrt'):' im Marathontempo')];
+  if(ph==='Spitze'&&goal!=='hyrox')base.d=['Locker '+easyTxt(P),'Letzte 20 % mit Endbeschleunigung'+(P?pz(P,goal==='marathon'?'mrt':'hmrt'):''),'Wettkampfschuhe und Verpflegung testen'];
+  return base;
+}
+function strength(ph,i,goal,w){
+  if(goal==='hyrox'&&i===1){
+    const d=ph==='Grundlage'?['Technik: SkiErg, Rudern, Wall Balls, Sled Push/Pull je 8–10 min','Ruhiges Tempo, saubere Ausführung']
+      :ph==='Aufbau'?['4 Runden: 500 m SkiErg · 15 Wall Balls · 25 m Sled Push · 20 m Burpee Broad Jumps · 200 m Farmers Carry','Pause 2 min zwischen den Runden']
+      :ph==='Spitze'?['Simulation: 4 × (1 km Lauf + Station) mit Stationen '+(w%2?'5–8':'1–4')+' in voller Länge']
+      :['Leichte Technikrunde, 20 min, nichts bis zur Erschöpfung'];
+    return{type:'hyrox',title:'Hyrox-Stationen',d,min:ph==='Spitze'?60:50};
+  }
+  const A=['Kniebeuge','Rumänisches Kreuzheben','Ausfallschritte (je Seite)','Wadenheben','Plank 3 × 45 s'];
+  const B=['Bulgarian Split Squat (je Seite)','Hip Thrust','Step-ups (je Seite)','Einbeiniges Wadenheben','Copenhagen Plank 3 × 20 s'];
+  const sch={Grundlage:'3 × 10–12, mittleres Gewicht',Aufbau:'4 × 6–8, schwer (2 Wdh. Reserve)',Spitze:'3 × 5 schwer + 3 × 6 Box Jumps',Tapering:'2 × 5, leicht',Wettkampfwoche:'2 × 5, leicht'}[ph];
+  const set=(i%2?B:A);
+  return{type:'strength',title:'Läuferkraft '+(i%2?'B':'A'),d:[sch,...set.slice(0,4),set[4]],min:ph==='Tapering'||ph==='Wettkampfwoche'?30:50};
+}
+
+function buildPlan(p,old){
+  const g=GOALS[p.goal], race=parseISO(p.raceDate), t0=today();
+  // Ab Freitag startet der Plan erst am kommenden Montag
+  let start=(t0.getDay()+6)%7>=4?addDays(mondayOf(t0),7):mondayOf(t0); const raceMon=mondayOf(race);
+  let weeks=Math.round((raceMon-start)/(7*DAY))+1;
+  if(weeks>24){start=addDays(raceMon,-23*7);weeks=24}
+  weeks=Math.max(1,weeks);
+  const taper=Math.min(g.taper,Math.max(0,weeks-2)), build=weeks-taper;
+  const cur=Math.max(10,+p.currentKm||20), peak=Math.max(cur,clamp(cur*g.peakF,g.peakMin,g.peakMax));
+  const P=paces(p), sessions=[], weekMeta=[];
+  let base=cur;
+  for(let w=0;w<weeks;w++){
+    let ph,vol;
+    if(w<build){const f=w/Math.max(1,build);ph=f<.4?'Grundlage':f<.75?'Aufbau':'Spitze';
+      base=Math.min(base*1.1,cur+(peak-cur)*(w+1)/build);vol=((w+1)%4===0&&w<build-1)?base*.8:base;}
+    else{const k=weeks-w;ph=k===1?'Wettkampfwoche':'Tapering';
+      const f={3:[.4,.6,.75],2:[.45,.7],1:[.5]}[taper]||[.5];vol=peak*f[k-1]}
+    if(w===weeks-1)ph='Wettkampfwoche';
+    vol=r05(vol);
+    const mon=addDays(start,w*7), slots=layout(clamp(+p.runDays||4,3,6));
+    let long=r05(clamp(vol*g.longShare,8,g.longMax));
+    const items=[];
+    for(const [d,kind] of slots){
+      let s=null;
+      if(kind==='q1')s=q1(ph,w,P,p.goal);
+      else if(kind==='q2')s=q2(ph,w,P,p.goal)||{type:'easy',title:'Lockerer Lauf',d:['Locker '+easyTxt(P)]};
+      else if(kind==='long'){if(ph==='Wettkampfwoche')continue;s=longRun(ph,w,P,p.goal,long);s.km=long}
+      else s={type:'easy',title:'Lockerer Lauf',d:['Locker '+easyTxt(P),'Lockere Schritte, Fokus auf Erholung']};
+      items.push(Object.assign({day:d},s));
+    }
+    // Kilometer verteilen
+    const fixed=items.filter(s=>s.km!=null).reduce((a,s)=>a+s.km,0);
+    const q=items.filter(s=>s.km==null&&(s.type==='interval'||s.type==='tempo'));
+    q.forEach(s=>s.km=r05(clamp(vol*.18,6,14)));
+    const e=items.filter(s=>s.km==null);
+    const rest=vol-fixed-q.reduce((a,s)=>a+s.km,0);
+    e.forEach(s=>{s.km=r05(Math.max(5,rest/Math.max(1,e.length)));s.title='Lockerer Lauf '+s.km+' km'});
+    const nStr=ph==='Wettkampfwoche'?Math.min(1,+p.strengthDays||0):clamp(+p.strengthDays||0,0,3);
+    STRENGTH_DAYS[nStr].forEach((d,i)=>{const s=strength(ph,i,p.goal,w);items.push(Object.assign({day:ph==='Wettkampfwoche'?0:d},s))});
+    // Wettkampf
+    if(w===weeks-1){const rd=(race.getDay()+6)%7;
+      for(let i=items.length-1;i>=0;i--){if(items[i].day>=rd-1)items.splice(i,1)}
+      items.push({day:rd,type:'race',title:'Wettkampf: '+g.label,km:p.goal==='hyrox'?8:g.km,
+        d:p.goal==='hyrox'?['8 × 1 km Lauf + 8 Stationen','Ruhig anlaufen, die ersten 2 km bewusst bremsen']
+          :['Renntempo'+(P&&P.race?': '+fmtPace(P.race)+' min/km':' nach Gefühl'),'Erste Hälfte kontrolliert, Verpflegung wie geübt']});
+      if(rd-1>=0)items.push({day:rd-1,type:'easy',title:'Aktivierung 20 min',km:3,d:['20 min sehr locker','3 Steigerungen à 15 s']});
+    }
+    let wkKm=0;
+    for(const s of items){
+      const date=iso(addDays(mon,s.day));
+      if(parseISO(date)<t0)continue;
+      const pace=s.type==='easy'||s.type==='long'?(P?(P.easyLo+P.easyHi)/2:390):(P?P.thr*1.1:360);
+      const min=s.min||Math.round((s.km||0)*pace/60/5)*5;
+      const key=date+'|'+s.type;
+      const prev=old&&old.find(o=>!o.custom&&o.date+'|'+o.type===key&&(o.done||o.actual));
+      sessions.push({id:prev?prev.id:uid(),date,type:s.type,title:s.title,km:s.km||null,min,details:s.d,week:w,
+        done:prev?prev.done:false,actual:prev?prev.actual:null});
+      if(RUN_TYPES.includes(s.type)||s.type==='hyrox')wkKm+=s.km||0;
+    }
+    weekMeta.push({w,start:iso(mon),phase:ph,km:r05(wkKm)});
+  }
+  (old||[]).filter(o=>o.custom).forEach(o=>sessions.push(o));
+  sessions.sort((a,b)=>a.date.localeCompare(b.date)||order(a.type)-order(b.type));
+  return{sessions,weeks:weekMeta,start:iso(start)};
+}
+const order=t=>['race','long','interval','tempo','hyrox','easy','strength'].indexOf(t);
+
+/* ---------- Zustand und Speicher ---------- */
+function exampleProfile(){const sun=addDays(mondayOf(today()),6+17*7);
+  return{goal:'marathon',raceDate:iso(sun),runDays:4,strengthDays:2,currentKm:35,refTime:GOALS.marathon.refDefault,time:'07:00',example:true}}
+let S=null, store={kind:'local',save:()=>{}};
+const LS='zielform.v1';
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+let saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{const json=JSON.stringify(S);lsSet(LS,json);store.save(json)},400)}
+function freshState(p){const plan=buildPlan(p,null);return{v:1,profile:p,...plan,ui:{tab:'woche',week:curWeek(plan)},strava:{imports:[]}}}
+function curWeek(plan){const t=iso(today());let i=plan.weeks.findIndex((w,k)=>{const n=plan.weeks[k+1];return w.start<=t&&(!n||n.start>t)});return Math.max(0,i)}
+
+async function initStore(){
+  const c=window.claude;
+  if(!c||!c.use)return;
+  try{
+    const [db,user]=await Promise.all([c.use('db'),c.use('user')]);
+    if(!db||!user)return;
+    const id=await user.id(); if(!id)return;
+    const ref=db.collection('data/users/'+id).doc('trainingsapp');
+    const snap=await ref.get();
+    if(snap.exists&&snap.data().state){try{const st=JSON.parse(snap.data().state);if(st&&st.profile){S=st;render()}}catch(e){}}
+    else{ref.set({state:JSON.stringify(S),updated:Date.now()}).catch(()=>{})}
+    store={kind:'db',save:json=>ref.set({state:json,updated:Date.now()}).then(()=>setSync('Gespeichert in deinem Konto (iPhone und Mac gleich)')).catch(()=>setSync('Speichern im Konto fehlgeschlagen, lokal gesichert'))};
+    setSync('Synchronisiert über dein Konto');
+  }catch(e){}
+}
+let syncMsg='Lokal in diesem Browser gespeichert';
+function setSync(m){syncMsg=m;const el=document.getElementById('sync');if(el)el.textContent=m}
+
+/* ---------- Kalender (.ics) ---------- */
+function icsEscape(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
+function fold(line){const out=[];let s=line;while(s.length>60){out.push(s.slice(0,60));s=' '+s.slice(60)}out.push(s);return out.join('\r\n')}
+function icsStamp(d){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00'}
+function buildICS(list,opt){
+  const now=new Date(),st=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'+pad(now.getUTCHours())+pad(now.getUTCMinutes())+pad(now.getUTCSeconds())+'Z';
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Zielform//Trainingsplan//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Training '+GOALS[S.profile.goal].label];
+  const [hh,mm]=(opt.time||'07:00').split(':').map(Number);
+  for(const s of list){
+    const d=parseISO(s.date);d.setHours(hh,mm,0,0);
+    const isRace=s.type==='race'&&opt.raceTime;const start=new Date(d);if(isRace){const [a,b]=opt.raceTime.split(':').map(Number);start.setHours(a,b)}
+    const end=new Date(start.getTime()+Math.max(30,s.min||45)*60000);
+    const desc=[TYPE_LABEL[s.type]+(s.km?' · '+s.km+' km':'')+' · ca. '+s.min+' min',...(s.details||[]),'','Geplant mit Zielform'].join('\n');
+    L.push('BEGIN:VEVENT','UID:'+s.id+'@zielform.app','DTSTAMP:'+st,'DTSTART:'+icsStamp(start),'DTEND:'+icsStamp(end),
+      fold('SUMMARY:'+icsEscape((s.type==='strength'||s.type==='hyrox'?'🏋️ ':'🏃 ')+s.title)),fold('DESCRIPTION:'+icsEscape(desc)),'CATEGORIES:Training');
+    if(opt.alarm>0)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEscape(s.title),'TRIGGER:-PT'+opt.alarm+'M','END:VALARM');
+    L.push('END:VEVENT');
+  }
+  L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n';
+}
+// Minimale ZIP-Datei (ohne Kompression): im Vorschau-Viewer sind .ics-Downloads nicht erlaubt, .zip schon.
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zip(name,text){
+  const data=new TextEncoder().encode(text),fn=new TextEncoder().encode(name),crc=crc32(data),n=new Date();
+  const time=(n.getHours()<<11)|(n.getMinutes()<<5)|(n.getSeconds()>>1),date=((n.getFullYear()-1980)<<9)|((n.getMonth()+1)<<5)|n.getDate();
+  const lh=new DataView(new ArrayBuffer(30));[[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,time,2],[12,date,2],[14,crc,4],[18,data.length,4],[22,data.length,4],[26,fn.length,2],[28,0,2]].forEach(([o,v,s])=>s===4?lh.setUint32(o,v,true):lh.setUint16(o,v,true));
+  const ch=new DataView(new ArrayBuffer(46));[[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,time,2],[14,date,2],[16,crc,4],[20,data.length,4],[24,data.length,4],[28,fn.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,0,4]].forEach(([o,v,s])=>s===4?ch.setUint32(o,v,true):ch.setUint16(o,v,true));
+  const off=30+fn.length+data.length,cdl=46+fn.length;
+  const ed=new DataView(new ArrayBuffer(22));[[0,0x06054b50,4],[4,0,2],[6,0,2],[8,1,2],[10,1,2],[12,cdl,4],[16,off,4],[20,0,2]].forEach(([o,v,s])=>s===4?ed.setUint32(o,v,true):ed.setUint16(o,v,true));
+  return new Blob([lh,fn,data,ch,fn,ed],{type:'application/zip'});
+}
+async function deliverICS(list,base){
+  if(!list.length){toast('Keine Einheiten im gewählten Zeitraum');return}
+  const o=S.cal||{time:'07:00',alarm:30};
+  const text=buildICS(list,o), fname=base+'.ics';
+  const c=window.claude;
+  if(c&&c.use){
+    const dl=await c.use('downloads');
+    if(!dl){lastICS=text;toast('Speichern ist hier nicht möglich. Nutze „Kalendertext kopieren“.');return}
+    try{await dl.save({filename:base+'.zip',data:zip(fname,text)});toast('ZIP gespeichert: entpacken und '+fname+' öffnen')}
+    catch(e){if(e&&e.code!=='declined')toast('Speichern nicht möglich ('+(e.code||'Fehler')+')')}
+  }else{
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/calendar'}));a.download=fname;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast(fname+' erstellt: öffnen fügt die Termine hinzu');
+  }
+  lastICS=text;
+}
+let lastICS='';
+
+/* ---------- Strava ----------
+   Vorschau: Import der activities.csv aus dem Strava-Datenexport.
+   Selbst gehostet: echter OAuth-Login über einen kleinen Token-Server (strava-worker.js). */
+const STRAVA_RUN=['run','lauf','trail run','virtual run','treadmill'];
+const STRAVA_STR=['weight training','krafttraining','workout','crossfit','hiit','training'];
+function classify(t){t=(t||'').toLowerCase();if(STRAVA_RUN.some(x=>t.includes(x)))return'run';if(STRAVA_STR.some(x=>t.includes(x)))return'strength';return'other'}
+function applyActivities(acts){
+  let matched=0;
+  for(const a of acts){
+    if(S.strava.imports.some(x=>x.id===a.id))continue;
+    const kind=classify(a.type);
+    const cand=S.sessions.find(s=>s.date===a.date&&!s.done&&(kind==='run'?RUN_TYPES.includes(s.type):kind==='strength'?(s.type==='strength'||s.type==='hyrox'):false));
+    if(cand){cand.done=true;cand.actual={km:a.km?Math.round(a.km*10)/10:null,min:a.min?Math.round(a.min):null,note:a.name||'',source:'Strava'};matched++}
+    S.strava.imports.push({id:a.id,date:a.date,name:a.name,type:a.type,km:a.km,min:a.min,matched:cand?cand.id:null});
+  }
+  save();render();toast(acts.length+' Aktivitäten gelesen, '+matched+' Einheiten abgehakt');
+}
+function parseCSV(text){
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.length>1);
+}
+function parseStravaDate(s){
+  s=(s||'').trim();let m=s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);if(m)return m[3]+'-'+pad(m[2])+'-'+pad(m[1]);
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];
+  const d=new Date(s.replace(/(\d)(st|nd|rd|th)/,'$1'));return isNaN(d)?null:iso(d);
+}
+function importCSV(text){
+  const rows=parseCSV(text);if(rows.length<2){toast('Datei enthält keine Aktivitäten');return}
+  const h=rows[0].map(x=>x.trim().toLowerCase());
+  const col=names=>h.findIndex(x=>names.includes(x));
+  const ci={id:col(['activity id','aktivitäts-id','aktivitäts id']),date:col(['activity date','aktivitätsdatum']),name:col(['activity name','aktivitätsname']),
+    type:col(['activity type','aktivitätsart','sportart']),time:col(['moving time','bewegungszeit','elapsed time','verstrichene zeit']),dist:col(['distance','distanz','strecke'])};
+  if(ci.date<0||ci.type<0){toast('Spalten nicht erkannt. Bitte die activities.csv aus dem Strava-Export wählen.');return}
+  const acts=rows.slice(1).map((r,i)=>{let km=parseFloat((r[ci.dist]||'').replace(',','.'));if(km>500)km=km/1000;
+    let sec=parseFloat((r[ci.time]||'').replace(',','.'));
+    return{id:'csv-'+(ci.id>=0?r[ci.id]:i),date:parseStravaDate(r[ci.date]),name:ci.name>=0?r[ci.name]:'',type:r[ci.type],km:isNaN(km)?null:km,min:isNaN(sec)?null:sec/60}}).filter(a=>a.date);
+  applyActivities(acts);
+}
+const STANDALONE=!(window.claude&&window.claude.use);
+function stravaCfg(){try{return JSON.parse(lsGet('zielform.strava')||'{}')}catch(e){return{}}}
+function stravaSet(c){lsSet('zielform.strava',JSON.stringify(c))}
+function redirectUri(){return location.origin+location.pathname}
+function stravaConnect(){
+  const c=stravaCfg();if(!c.clientId||!c.server){toast('Bitte Client-ID und Token-Server eintragen');return}
+  const st=uid();c.state=st;stravaSet(c);
+  location.href='https://www.strava.com/oauth/authorize?client_id='+encodeURIComponent(c.clientId)+'&redirect_uri='+encodeURIComponent(redirectUri())+'&response_type=code&approval_prompt=auto&scope=read,activity:read_all&state='+st;
+}
+async function stravaCallback(){
+  if(!STANDALONE)return;const q=new URLSearchParams(location.search);const code=q.get('code');if(!code)return;
+  const c=stravaCfg();history.replaceState(null,'',location.pathname);
+  if(q.get('state')!==c.state){toast('Strava-Anmeldung abgebrochen (Sicherheitsprüfung)');return}
+  try{const r=await fetch(c.server.replace(/\/$/,'')+'/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+    if(!r.ok)throw new Error(r.status);const t=await r.json();c.tokens={access:t.access_token,refresh:t.refresh_token,exp:t.expires_at};c.athlete=t.athlete&&(t.athlete.firstname||'');stravaSet(c);toast('Mit Strava verbunden');render();stravaSync()}
+  catch(e){toast('Token-Austausch fehlgeschlagen. Läuft der Token-Server?')}
+}
+async function stravaToken(){
+  const c=stravaCfg();if(!c.tokens)return null;
+  if(c.tokens.exp*1000>Date.now()+60000)return c.tokens.access;
+  const r=await fetch(c.server.replace(/\/$/,'')+'/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refresh_token:c.tokens.refresh})});
+  if(!r.ok)return null;const t=await r.json();c.tokens={access:t.access_token,refresh:t.refresh_token,exp:t.expires_at};stravaSet(c);return c.tokens.access;
+}
+async function stravaSync(){
+  try{const tok=await stravaToken();if(!tok){toast('Bitte erneut mit Strava verbinden');return}
+    const c=stravaCfg();const after=Math.floor(parseISO(S.start).getTime()/1000);
+    const r=await fetch(c.server.replace(/\/$/,'')+'/activities?after='+after+'&per_page=100',{headers:{Authorization:'Bearer '+tok}});
+    if(!r.ok)throw new Error(r.status);const list=await r.json();
+    applyActivities(list.map(a=>({id:'api-'+a.id,date:(a.start_date_local||'').slice(0,10),name:a.name,type:a.sport_type||a.type,km:a.distance/1000,min:a.moving_time/60})));
+    c.lastSync=Date.now();stravaSet(c);
+  }catch(e){toast('Strava-Abruf fehlgeschlagen')}
+}
+
+/* ---------- Ansicht ---------- */
+function stats(){
+  const all=S.sessions, t=iso(today());const due=all.filter(s=>s.date<=t);
+  return{total:all.length,done:all.filter(s=>s.done).length,due:due.length,dueDone:due.filter(s=>s.done).length};
+}
+function render(){
+  const app=document.getElementById('app'), p=S.profile, g=GOALS[p.goal];
+  const days=Math.round((parseISO(p.raceDate)-today())/DAY), st=stats();
+  const pct=st.total?Math.round(st.done/st.total*100):0;
+  const tab=S.ui.tab;
+  app.innerHTML=`
+  <div class="bib">
+    <div><div class="eyebrow">Zielform · Startnummer ${esc(String(Math.abs(hash(p.raceDate+p.goal))%900+100))}</div><div class="goal">${esc(g.label)}</div>
+      <div class="muted">${esc(fmtDate(p.raceDate))} ${parseISO(p.raceDate).getFullYear()}${p.refTime&&p.goal!=='hyrox'?' · Ziel '+esc(p.refTime):''}</div></div>
+    <div class="count num"><b>${days>=0?days:0}</b><span class="muted">Tage bis zum Start</span></div>
+    <div class="bar" role="img" aria-label="${pct} Prozent erledigt"><i style="width:${pct}%"></i></div>
+    <div class="foot num"><span>${st.done} von ${st.total} Einheiten erledigt</span><span>Bis heute: ${st.dueDone}/${st.due}</span><span id="sync">${esc(syncMsg)}</span></div>
+  </div>
+  ${p.example?`<div class="note"><b>Beispielplan.</b> Marathon in rund vier Monaten, 35 km pro Woche als Ausgangslage. Unter „Ziel“ stellst du dein eigenes Ziel ein.</div>`:''}
+  <nav class="tabs" role="tablist">${[['woche','Woche'],['plan','Plan'],['kalender','Kalender'],['strava','Strava'],['ziel','Ziel']].map(([k,l])=>`<button role="tab" data-act="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')}</nav>
+  <section class="panel">${tab==='woche'?viewWeek():tab==='plan'?viewPlan():tab==='kalender'?viewCal():tab==='strava'?viewStrava():viewGoal()}</section>`;
+}
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return h}
+
+function sessCard(s){
+  const a=s.actual;
+  return `<article class="sess t-${s.type} ${s.done?'done':''}">
+    <input type="checkbox" id="chk-${s.id}" data-act="toggle" data-id="${s.id}" ${s.done?'checked':''} aria-label="${esc(s.title)} erledigt">
+    <div style="min-width:0">
+      <div class="meta"><span class="tag">${TYPE_LABEL[s.type]}</span><span class="num">${s.km?s.km+' km · ':''}ca. ${s.min} min</span>${s.custom?'<span class="pill">eigene</span>':''}</div>
+      <h4>${esc(s.title)}</h4>
+      ${a?`<div class="actual num">Erledigt${a.km?': '+a.km+' km':''}${a.min?' in '+a.min+' min':''}${a.rpe?' · Anstrengung '+a.rpe+'/10':''}${a.source?' · '+esc(a.source):''}${a.note?' · '+esc(a.note):''}</div>`:''}
+      <details><summary>Ablauf und Eintrag</summary>
+        <ul>${(s.details||[]).map(d=>`<li>${esc(d)}</li>`).join('')}</ul>
+        <form class="log" data-act="log" data-id="${s.id}">
+          <div class="grid">
+            <label class="f">Datum<input type="date" id="dt-${s.id}" name="date" value="${s.date}"></label>
+            <label class="f">Ist-km<input type="number" step="0.1" min="0" id="km-${s.id}" name="km" value="${a&&a.km!=null?a.km:''}" placeholder="${s.km||''}"></label>
+            <label class="f">Minuten<input type="number" min="0" id="mn-${s.id}" name="min" value="${a&&a.min!=null?a.min:''}" placeholder="${s.min}"></label>
+            <label class="f">Anstrengung 1–10<input type="number" min="1" max="10" id="rp-${s.id}" name="rpe" value="${a&&a.rpe?a.rpe:''}"></label>
+          </div>
+          <label class="f">Notiz<input type="text" id="nt-${s.id}" name="note" value="${a?esc(a.note||''):''}" placeholder="z. B. Beine schwer, Wind"></label>
+          <div class="row"><button class="primary" type="submit">Eintragen und abhaken</button><button type="button" data-act="ics1" data-id="${s.id}">In Kalender</button>${s.custom?`<button type="button" data-act="del" data-id="${s.id}">Löschen</button>`:''}</div>
+        </form>
+      </details>
+    </div></article>`;
+}
+function viewWeek(){
+  const W=S.weeks, i=clamp(S.ui.week,0,W.length-1), wk=W[i], mon=parseISO(wk.start), t=iso(today());
+  const list=S.sessions.filter(s=>s.date>=wk.start&&s.date<iso(addDays(mon,7)));
+  const runKm=list.filter(s=>RUN_TYPES.includes(s.type)||s.type==='hyrox').reduce((a,s)=>a+(s.km||0),0);
+  const doneKm=list.filter(s=>s.done).reduce((a,s)=>a+((s.actual&&s.actual.km)||(RUN_TYPES.includes(s.type)?s.km||0:0)),0);
+  let days='';
+  for(let d=0;d<7;d++){const date=iso(addDays(mon,d)),ss=list.filter(s=>s.date===date);
+    days+=`<div class="day ${date===t?'today':''}"><div class="dl">${WD[d]}<small>${addDays(mon,d).getDate()}. ${MONTHS[addDays(mon,d).getMonth()]}</small></div>
+      <div class="stack">${ss.length?ss.map(sessCard).join(''):'<div class="rest">Ruhetag oder Regeneration</div>'}</div></div>`}
+  return `<div class="card">
+    <div class="weekhead"><div><h2>Woche ${i+1} von ${W.length}</h2><span class="phase">${esc(wk.phase)}</span></div>
+      <div class="row"><button data-act="wk" data-d="-1" ${i===0?'disabled':''} aria-label="Vorige Woche">‹</button><button data-act="wk" data-d="0">Heute</button><button data-act="wk" data-d="1" ${i===W.length-1?'disabled':''} aria-label="Nächste Woche">›</button><button data-act="icsw">Woche in Kalender</button></div></div>
+    <div class="sumrow num"><span><b>${r05(runKm)}</b> km geplant</span><span><b>${Math.round(doneKm*10)/10}</b> km gelaufen</span><span><b>${list.filter(s=>s.done).length}/${list.length}</b> Einheiten</span></div>
+  </div>
+  <div class="card">${days}</div>
+  <form class="card" data-act="add">
+    <h3>Eigene Einheit hinzufügen</h3>
+    <div class="grid">
+      <label class="f">Datum<input type="date" id="add-date" name="date" value="${list.length?wk.start:t}" required></label>
+      <label class="f">Art<select id="add-type" name="type">${Object.entries(TYPE_LABEL).filter(([k])=>k!=='race').map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label>
+      <label class="f">km<input type="number" step="0.5" min="0" id="add-km" name="km"></label>
+      <label class="f">Minuten<input type="number" min="0" id="add-min" name="min" value="45"></label>
+    </div>
+    <label class="f">Titel<input type="text" id="add-title" name="title" placeholder="z. B. Mobility 30 min" required></label>
+    <label class="f">Ablauf (eine Zeile pro Schritt)<textarea id="add-det" name="det" rows="2"></textarea></label>
+    <div class="row"><button class="primary" type="submit">Hinzufügen</button></div>
+  </form>`;
+}
+function viewPlan(){
+  const W=S.weeks,P=paces(S.profile),t=iso(today()),cw=curWeek(S);
+  const per=W.map((w,i)=>{const e=iso(addDays(parseISO(w.start),7));const ss=S.sessions.filter(s=>s.date>=w.start&&s.date<e);
+    return{...w,i,n:ss.length,done:ss.filter(s=>s.done).length,long:Math.max(0,...ss.filter(s=>s.type==='long'||s.type==='race').map(s=>s.km||0)),
+      doneKm:ss.filter(s=>s.done).reduce((a,s)=>a+((s.actual&&s.actual.km)||(RUN_TYPES.includes(s.type)?s.km||0:0)),0)}});
+  const max=Math.max(10,...per.map(w=>Math.max(w.km,w.doneKm))),Wd=560,H=180,padL=34,padB=22,bw=(Wd-padL-8)/per.length;
+  const yTop=Math.ceil(max/10)*10, y=v=>H-padB-(v/yTop)*(H-padB-10);
+  const phC={Grundlage:'var(--easy)',Aufbau:'var(--long)',Spitze:'var(--quality)',Tapering:'var(--strength)',Wettkampfwoche:'var(--race)'};
+  let svg=`<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Wochenkilometer geplant und gelaufen">`;
+  for(let v=0;v<=yTop;v+=yTop>60?20:10)svg+=`<line x1="${padL}" x2="${Wd-4}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${padL-6}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="var(--muted)">${v}</text>`;
+  per.forEach(w=>{const x=padL+w.i*bw+2;svg+=`<rect x="${x}" y="${y(w.km)}" width="${bw-4}" height="${H-padB-y(w.km)}" rx="2" fill="${phC[w.phase]}" opacity="${w.i===cw?1:.55}"/>`;
+    if(w.doneKm>0)svg+=`<rect x="${x+(bw-4)*.3}" y="${y(w.doneKm)}" width="${(bw-4)*.4}" height="${H-padB-y(w.doneKm)}" fill="var(--fg)"/>`;
+    if(per.length<=16||w.i%2===0)svg+=`<text x="${x+(bw-4)/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted)">${w.i+1}</text>`});
+  svg+='</svg>';
+  return `<div class="card"><h2>Wochenumfang</h2>
+    <div class="chart">${svg}</div>
+    <div class="legend">${Object.entries(phC).map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join('')}<span><i style="background:var(--fg)"></i>gelaufen</span></div></div>
+  ${P?`<div class="card"><h3>Deine Tempobereiche</h3><div class="paces num">
+    <div><span>Locker</span><b>${fmtPace(P.easyLo)}–${fmtPace(P.easyHi)}</b></div>
+    ${S.profile.goal!=='hyrox'?`<div><span>Renntempo</span><b>${fmtPace(P.race)}</b></div>`:''}
+    <div><span>Marathon</span><b>${fmtPace(P.mrt)}</b></div><div><span>Halbmarathon</span><b>${fmtPace(P.hmrt)}</b></div>
+    <div><span>Schwelle</span><b>${fmtPace(P.thr)}</b></div><div><span>5 km</span><b>${fmtPace(P.k5)}</b></div></div>
+    <p class="muted" style="font-size:.82rem">min/km, berechnet aus ${S.profile.goal==='hyrox'?'deiner 10-km-Zeit':'deiner Zielzeit'}. Annahme: Riegel-Formel, gute Näherung bei ausreichendem Grundlagentraining.</p></div>`:''}
+  <div class="card"><h3>Alle Wochen</h3><div class="tablewrap"><table class="num"><thead><tr><th>Woche</th><th>Start</th><th>Phase</th><th>km</th><th>Längster</th><th>Erledigt</th><th></th></tr></thead><tbody>
+    ${per.map(w=>`<tr class="${w.i===cw?'cur':''}"><td>${w.i+1}</td><td>${esc(fmtDate(w.start))}</td><td>${esc(w.phase)}</td><td>${w.km}</td><td>${w.long||'–'}</td><td>${w.done}/${w.n}</td><td><button data-act="goweek" data-w="${w.i}">Öffnen</button></td></tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+function viewCal(){
+  const o=S.cal||(S.cal={time:'07:00',alarm:30,range:'future',strength:true,raceTime:'09:00'});
+  return `<div class="card"><h2>In den Apple Kalender übernehmen</h2>
+    <p class="muted">Erstellt eine Kalenderdatei mit deinen Einheiten als Termine, inklusive Ablauf in der Beschreibung.</p>
+    <div class="grid">
+      <label class="f">Zeitraum<select id="cal-range" data-act="calopt" name="range">
+        <option value="future" ${o.range==='future'?'selected':''}>Ab heute, ganzer Plan</option>
+        <option value="week" ${o.range==='week'?'selected':''}>Angezeigte Woche</option>
+        <option value="4w" ${o.range==='4w'?'selected':''}>Nächste 4 Wochen</option>
+        <option value="all" ${o.range==='all'?'selected':''}>Alles inklusive erledigt</option></select></label>
+      <label class="f">Uhrzeit Training<input type="time" id="cal-time" data-act="calopt" name="time" value="${o.time}"></label>
+      <label class="f">Startzeit Wettkampf<input type="time" id="cal-race" data-act="calopt" name="raceTime" value="${o.raceTime||'09:00'}"></label>
+      <label class="f">Erinnerung<select id="cal-alarm" data-act="calopt" name="alarm">${[[0,'Keine'],[15,'15 min vorher'],[30,'30 min vorher'],[60,'1 Std. vorher'],[720,'Am Vorabend (12 Std.)']].map(([v,l])=>`<option value="${v}" ${+o.alarm===v?'selected':''}>${l}</option>`).join('')}</select></label>
+    </div>
+    <label class="row" style="font-size:.9rem"><input type="checkbox" id="cal-str" data-act="calopt" name="strength" ${o.strength?'checked':''} style="width:auto"> Krafteinheiten mit exportieren</label>
+    <div class="row"><button class="primary" data-act="icsall">Kalenderdatei erstellen</button><button data-act="icscopy">Kalendertext kopieren</button></div>
+  </div>
+  <div class="card"><h3>So landet es im Kalender</h3>
+    <ol class="steps">
+      ${STANDALONE?`<li><b>iPhone:</b> Nach dem Tippen auf „Kalenderdatei erstellen“ fragt iOS „Alle hinzufügen“. Wähle als Kalender z. B. „Training“.</li>
+      <li><b>Mac:</b> Die Datei landet in „Downloads“. Doppelklick öffnet Kalender, wähle den Zielkalender.</li>`
+      :`<li>In dieser Vorschau kommt die Datei als ZIP (der Viewer erlaubt keine .ics-Downloads).</li>
+      <li><b>Mac:</b> ZIP in „Downloads“ per Doppelklick entpacken, dann die .ics-Datei doppelklicken. Kalender fragt nach dem Zielkalender.</li>
+      <li><b>iPhone:</b> In der Dateien-App auf die ZIP tippen (entpackt sie), dann auf die .ics-Datei tippen und „Alle hinzufügen“ wählen.</li>`}
+      <li>Tipp: Lege in Apple Kalender einen eigenen Kalender „Training“ an. Bei einem Planwechsel löschst du ihn und importierst neu, so entstehen keine doppelten Termine.</li>
+    </ol>
+    <p class="muted" style="font-size:.85rem">Eine automatisch aktualisierte Kalender-Abo-Adresse (webcal) braucht einen Server. Das ist für die gehostete Version vorgemerkt.</p>
+  </div>`;
+}
+function viewStrava(){
+  const c=stravaCfg(),imp=S.strava.imports.slice(-12).reverse();
+  return `<div class="card"><div class="weekhead"><h2>Strava</h2>${c.tokens?'<span class="pill ok">verbunden</span>':'<span class="pill">nicht verbunden</span>'}</div>
+    ${STANDALONE?`<div class="grid">
+        <label class="f">Client-ID<input id="st-id" value="${esc(c.clientId||'')}" placeholder="z. B. 123456"></label>
+        <label class="f">Token-Server-URL<input id="st-srv" value="${esc(c.server||'')}" placeholder="https://zielform-strava.….workers.dev"></label></div>
+      <div class="row"><button data-act="stsave">Speichern</button><button class="primary" data-act="stconnect">Mit Strava verbinden</button><button data-act="stsync" ${c.tokens?'':'disabled'}>Aktivitäten abrufen</button></div>
+      <p class="status">Weiterleitungs-Adresse: <code>${esc(redirectUri())}</code>${c.lastSync?' · zuletzt abgerufen '+new Date(c.lastSync).toLocaleString('de-DE'):''}</p>`
+    :`<div class="note"><b>Direkte Verbindung folgt in der gehosteten Version.</b> Strava schickt dich nach dem Login an eine feste Web-Adresse zurück. Diese Vorschau kann das nicht empfangen. Der fertige Code für den Login liegt bei (siehe Anleitung unten).</div>`}
+    <h3>Aktivitäten importieren (geht schon jetzt)</h3>
+    <p class="muted">Strava-Datenexport herunterladen (Einstellungen › Mein Konto › „Konto herunterladen oder löschen“ › „Anfrage senden“). Aus der ZIP die Datei <code>activities.csv</code> hier auswählen. Läufe werden passenden geplanten Läufen am selben Tag zugeordnet und abgehakt.</p>
+    <label class="f">activities.csv<input type="file" id="st-csv" accept=".csv,text/csv" data-act="csv"></label>
+  </div>
+  ${imp.length?`<div class="card"><h3>Zuletzt importiert</h3><div class="tablewrap"><table class="num"><thead><tr><th>Datum</th><th>Name</th><th>Art</th><th>km</th><th>Zugeordnet</th></tr></thead><tbody>
+    ${imp.map(a=>`<tr><td>${a.date?esc(fmtDate(a.date)):''}</td><td>${esc(a.name)}</td><td>${esc(a.type)}</td><td>${a.km?Math.round(a.km*10)/10:'–'}</td><td>${a.matched?'ja':'ungeplant'}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+  <div class="card"><h3>Was du für die Strava-Verbindung selbst anlegen musst</h3>
+    <ol class="steps">
+      <li>Auf <a href="https://www.strava.com/settings/api" target="_blank" rel="noopener">strava.com/settings/api</a> eine API-Anwendung erstellen. Name z. B. „Zielform“, Kategorie „Training“, Website beliebig.</li>
+      <li><b>Authorization Callback Domain:</b> die Domain, unter der die App läuft (z. B. <code>deinname.github.io</code>). Für lokale Tests <code>localhost</code>.</li>
+      <li>Notieren: <b>Client ID</b> (darf in die App) und <b>Client Secret</b> (geheim, gehört nur auf den Token-Server).</li>
+      <li>Token-Server einrichten: <code>strava-worker.js</code> als Cloudflare Worker (kostenlos) mit den Geheimnissen <code>STRAVA_CLIENT_ID</code>, <code>STRAVA_CLIENT_SECRET</code>, <code>ALLOWED_ORIGIN</code>.</li>
+      <li>Worker-URL und Client-ID hier eintragen, dann „Mit Strava verbinden“.</li>
+    </ol>
+    <p class="muted" style="font-size:.85rem">Neue Strava-Apps sind auf einen Sportler (dich) beschränkt. Für eine private App reicht das.</p>
+  </div>`;
+}
+function viewGoal(){
+  const p=S.profile,g=GOALS[p.goal];
+  return `<form class="card" data-act="goal"><h2>Ziel einstellen</h2>
+    <p class="muted">Der Plan wird neu berechnet. Bereits erledigte Einheiten und eigene Einträge bleiben erhalten.</p>
+    <div class="grid">
+      <label class="f">Ziel<select id="g-goal" name="goal" data-act="goalsel">${Object.entries(GOALS).map(([k,v])=>`<option value="${k}" ${p.goal===k?'selected':''}>${v.label}</option>`).join('')}</select></label>
+      <label class="f">Wettkampfdatum<input type="date" id="g-date" name="raceDate" value="${p.raceDate}" required></label>
+      <label class="f" id="g-ref-l">${esc(g.refLabel)}<input id="g-ref" name="refTime" value="${esc(p.refTime||'')}" placeholder="${g.refDefault}"></label>
+      <label class="f">Aktuelle km pro Woche<input type="number" id="g-km" name="currentKm" min="5" max="150" value="${p.currentKm}"></label>
+      <label class="f">Lauftage pro Woche<select id="g-run" name="runDays">${[3,4,5,6].map(n=>`<option ${+p.runDays===n?'selected':''}>${n}</option>`).join('')}</select></label>
+      <label class="f">Krafteinheiten pro Woche<select id="g-str" name="strengthDays">${[0,1,2,3].map(n=>`<option ${+p.strengthDays===n?'selected':''}>${n}</option>`).join('')}</select></label>
+    </div>
+    <div class="row"><button class="primary" type="submit">Plan berechnen</button></div>
+  </form>
+  <div class="card"><h3>Wie der Plan entsteht</h3><ol class="steps">
+    <li>Der Plan beginnt in dieser Woche und endet am Wettkampftag, höchstens 24 Wochen.</li>
+    <li>Phasen: Grundlage, Aufbau, Spitze, dann Tapering (Marathon 3 Wochen, Halbmarathon 2, sonst 1).</li>
+    <li>Umfang steigt höchstens 10 % pro Woche, jede 4. Woche ist eine Entlastungswoche.</li>
+    <li>Hyrox ersetzt eine Tempoeinheit durch Kompromissläufe (Lauf plus Station) und eine Krafteinheit durch Stationstraining.</li>
+  </ol><p class="muted" style="font-size:.85rem">Allgemeine Trainingsvorgaben, kein Ersatz für ärztliche Abklärung oder einen persönlichen Coach.</p></div>
+  <div class="card"><h3>Daten</h3><div class="row"><button type="button" data-act="reset">Alles zurücksetzen</button></div><p class="status" id="reset-msg"></p></div>`;
+}
+
+/* ---------- Ereignisse ---------- */
+const app=document.getElementById('app');
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.tagName==='FORM'||b.tagName==='SELECT'||(b.tagName==='INPUT'&&b.type!=='checkbox'))return;
+  const a=b.dataset.act,id=b.dataset.id;
+  if(a==='tab'){S.ui.tab=b.dataset.tab;save();render()}
+  else if(a==='toggle'){const s=S.sessions.find(x=>x.id===id);s.done=b.checked;if(!s.done&&s.actual&&s.actual.source!=='Strava')s.actual=null;save();render()}
+  else if(a==='wk'){const d=+b.dataset.d;S.ui.week=d===0?curWeek(S):clamp(S.ui.week+d,0,S.weeks.length-1);save();render()}
+  else if(a==='goweek'){S.ui.week=+b.dataset.w;S.ui.tab='woche';save();render();window.scrollTo(0,0)}
+  else if(a==='ics1'){const s=S.sessions.find(x=>x.id===id);deliverICS([s],'training-'+s.date)}
+  else if(a==='icsw'){const wk=S.weeks[S.ui.week];deliverICS(S.sessions.filter(s=>s.date>=wk.start&&s.date<iso(addDays(parseISO(wk.start),7))),'training-woche-'+(S.ui.week+1))}
+  else if(a==='icsall'){deliverICS(calList(),'trainingsplan-'+S.profile.goal)}
+  else if(a==='icscopy'){const txt=buildICS(calList(),S.cal);navigator.clipboard.writeText(txt).then(()=>toast('Kalendertext kopiert. Als .ics-Datei speichern und öffnen.')).catch(()=>toast('Kopieren nicht möglich'))}
+  else if(a==='del'){S.sessions=S.sessions.filter(x=>x.id!==id);save();render()}
+  else if(a==='stsave'){const c=stravaCfg();c.clientId=document.getElementById('st-id').value.trim();c.server=document.getElementById('st-srv').value.trim();stravaSet(c);toast('Gespeichert')}
+  else if(a==='stconnect'){const c=stravaCfg();c.clientId=document.getElementById('st-id').value.trim();c.server=document.getElementById('st-srv').value.trim();stravaSet(c);stravaConnect()}
+  else if(a==='stsync')stravaSync();
+  else if(a==='reset'){if(b.dataset.armed){S=freshState(exampleProfile());save();render();toast('Zurückgesetzt')}else{b.dataset.armed='1';b.textContent='Wirklich zurücksetzen? Nochmal tippen';}}
+});
+function calList(){const o=S.cal||{},t=iso(today());let l=S.sessions;
+  if(o.range==='future')l=l.filter(s=>s.date>=t);else if(o.range==='4w')l=l.filter(s=>s.date>=t&&s.date<iso(addDays(today(),28)));
+  else if(o.range==='week'){const wk=S.weeks[S.ui.week];l=l.filter(s=>s.date>=wk.start&&s.date<iso(addDays(parseISO(wk.start),7)))}
+  if(!o.strength)l=l.filter(s=>s.type!=='strength'&&s.type!=='hyrox');return l}
+app.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.act==='calopt'){S.cal=S.cal||{};S.cal[t.name]=t.type==='checkbox'?t.checked:t.name==='alarm'?+t.value:t.value;save()}
+  else if(t.dataset.act==='goalsel'){const g=GOALS[t.value];document.getElementById('g-ref-l').firstChild.textContent=g.refLabel;const r=document.getElementById('g-ref');r.placeholder=g.refDefault;r.value=g.refDefault}
+  else if(t.dataset.act==='csv'&&t.files[0]){const fr=new FileReader();fr.onload=()=>importCSV(String(fr.result));fr.readAsText(t.files[0])}
+});
+app.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target,a=f.dataset.act,fd=new FormData(f);
+  if(a==='log'){const s=S.sessions.find(x=>x.id===f.dataset.id);const num=k=>fd.get(k)===''?null:+fd.get(k);
+    s.actual={km:num('km')??s.km,min:num('min')??s.min,rpe:num('rpe'),note:fd.get('note')||'',source:''};s.done=true;
+    const nd=fd.get('date');if(nd&&nd!==s.date){s.date=nd;S.sessions.sort((x,y)=>x.date.localeCompare(y.date))}
+    save();render();toast('Eingetragen')}
+  else if(a==='add'){const det=String(fd.get('det')||'').split('\n').map(x=>x.trim()).filter(Boolean);
+    S.sessions.push({id:uid(),custom:true,date:fd.get('date'),type:fd.get('type'),title:fd.get('title'),km:fd.get('km')?+fd.get('km'):null,min:+fd.get('min')||45,details:det,done:false,actual:null});
+    S.sessions.sort((x,y)=>x.date.localeCompare(y.date));save();render();toast('Einheit hinzugefügt')}
+  else if(a==='goal'){const p={goal:fd.get('goal'),raceDate:fd.get('raceDate'),refTime:String(fd.get('refTime')||'').trim(),currentKm:+fd.get('currentKm')||20,runDays:+fd.get('runDays'),strengthDays:+fd.get('strengthDays'),example:false};
+    if(parseISO(p.raceDate)<today()){toast('Das Wettkampfdatum liegt in der Vergangenheit');return}
+    if(p.refTime&&!parseTime(p.refTime)){toast('Zeit bitte als h:mm:ss eingeben, z. B. 3:45:00');return}
+    const plan=buildPlan(p,S.sessions);Object.assign(S,{profile:p},plan);S.strava=S.strava||{imports:[]};S.ui.week=curWeek(S);S.ui.tab='woche';save();render();
+    toast('Plan für '+GOALS[p.goal].label+' berechnet: '+plan.weeks.length+' Wochen')}
+});
+
+/* ---------- Start ---------- */
+try{const raw=lsGet(LS);if(raw){const st=JSON.parse(raw);if(st&&st.profile&&st.sessions)S=st}}catch(e){}
+if(!S)S=freshState(exampleProfile());
+S.strava=S.strava||{imports:[]};
+render();
+initStore();
+stravaCallback();
+})();
+</script>

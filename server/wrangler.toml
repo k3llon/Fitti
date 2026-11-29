@@ -1,0 +1,6 @@
+name = "zielform-strava"
+main = "strava-worker.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://k3llon.github.io"
