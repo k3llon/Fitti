@@ -1,121 +1,182 @@
 <title>Zielform</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Layout: Startnummer-Kopf mit Countdown, darunter Reiter; Woche als Tagesliste, Plan als Volumen-Balken + Tabelle. */
+/* Layout: ruhige Kopfzeile mit Navigation (unten auf dem Handy), darunter Seiten aus luftigen Flächen. Skandinavisch: helle, leicht kühle Neutraltöne, gedeckte Naturfarben je Trainingsart, viel Weißraum, feine Linien statt Schatten. */
 :root{
-  --bg:#eef1f4; --surface:#ffffff; --surface-2:#f5f7f9; --line:#d5dbe2;
-  --fg:#16202b; --muted:#5b6876; --accent:#c8432b; --accent-ink:#ffffff;
-  --easy:#2a8c82; --quality:#c8432b; --long:#3f51b5; --strength:#b7791f; --hyrox:#7b3fa0; --race:#16202b;
-  --ok:#2f855a; --warn:#b7791f;
-  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --bg:#f4f4f1; --surface:#ffffff; --surface-2:#ecece8; --line:#e0e0da;
+  --fg:#1e2225; --muted:#6a6f72; --accent:#3d5c6b; --accent-soft:#dfe7ea; --accent-ink:#ffffff;
+  --easy:#7b9a85; --quality:#c08466; --long:#5f7f90; --strength:#b39a5e; --hyrox:#8b80a0; --race:#1e2225;
+  --ok:#4f8a64; --warn:#b5874a;
+  --display:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
   --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:16px; --r-s:10px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0f151c; --surface:#18212b; --surface-2:#1e2935; --line:#2c3a48;
-  --fg:#e6ebf0; --muted:#97a4b2; --accent:#ec6a4f; --accent-ink:#10161d;
-  --easy:#4fb8ac; --quality:#ec6a4f; --long:#8193f0; --strength:#e0a447; --hyrox:#b882dc; --race:#e6ebf0;
-  --ok:#5fc08a; --warn:#e0a447; color-scheme:dark}}
+  --bg:#141719; --surface:#1c2023; --surface-2:#24292c; --line:#2f3538;
+  --fg:#e9e9e5; --muted:#9ba1a4; --accent:#9dbccb; --accent-soft:#26343b; --accent-ink:#11171a;
+  --easy:#93b39d; --quality:#d89c7f; --long:#87a6b6; --strength:#cdb47a; --hyrox:#ab9fc2; --race:#e9e9e5;
+  --ok:#78b38c; --warn:#d0a56a; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0f151c; --surface:#18212b; --surface-2:#1e2935; --line:#2c3a48;
-  --fg:#e6ebf0; --muted:#97a4b2; --accent:#ec6a4f; --accent-ink:#10161d;
-  --easy:#4fb8ac; --quality:#ec6a4f; --long:#8193f0; --strength:#e0a447; --hyrox:#b882dc; --race:#e6ebf0;
-  --ok:#5fc08a; --warn:#e0a447; color-scheme:dark}
+  --bg:#141719; --surface:#1c2023; --surface-2:#24292c; --line:#2f3538;
+  --fg:#e9e9e5; --muted:#9ba1a4; --accent:#9dbccb; --accent-soft:#26343b; --accent-ink:#11171a;
+  --easy:#93b39d; --quality:#d89c7f; --long:#87a6b6; --strength:#cdb47a; --hyrox:#ab9fc2; --race:#e9e9e5;
+  --ok:#78b38c; --warn:#d0a56a; color-scheme:dark}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px}
-.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
-h1,h2,h3,h4{font-family:var(--display);letter-spacing:.01em;margin:0;text-wrap:balance;line-height:1.1}
-h2{font-size:1.6rem} h3{font-size:1.25rem} h4{font-size:1.15rem;font-weight:700}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:0 40px}
+.wrap{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3,h4{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.2;letter-spacing:-.01em}
+h1{font-size:clamp(1.7rem,5vw,2.2rem);font-weight:600}
+h2{font-size:1.2rem;font-weight:600} h3{font-size:1.02rem;font-weight:600} h4{font-size:1rem;font-weight:600}
 p{margin:0}
 .muted{color:var(--muted)}
 .num{font-variant-numeric:tabular-nums}
-.mono{font-family:var(--mono);font-size:.9em}
-button,.btn{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 14px;cursor:pointer}
+.label{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+button,.btn{font:inherit;font-weight:500;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 16px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--muted)}
 button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-button:disabled{opacity:.5;cursor:not-allowed}
-button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-input,select,textarea{font:inherit;color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%;min-width:0}
-label.f{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);font-weight:500;min-width:0}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+button.ghost{border-color:transparent;background:transparent;color:var(--accent);padding-inline:6px}
+button.icon{width:36px;height:36px;padding:0;display:inline-grid;place-items:center}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--surface-2);border:1px solid transparent;border-radius:var(--r-s);padding:9px 11px;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);background:var(--surface)}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:.82rem;color:var(--muted);font-weight:500;min-width:0}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
-/* Startnummer */
-.bib{background:var(--surface);border:2px solid var(--fg);border-radius:14px;padding:16px 20px;display:grid;grid-template-columns:1fr auto;gap:8px 20px;position:relative;overflow:hidden}
-.bib::before,.bib::after{content:"";position:absolute;top:10px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:1.5px solid var(--line)}
-.bib::before{left:10px}.bib::after{right:10px}
-.bib .eyebrow{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.bib .goal{font-family:var(--display);font-weight:800;font-size:clamp(2rem,7vw,3rem);line-height:1;color:var(--accent);text-transform:uppercase}
-.bib .count{text-align:right;align-self:end}
-.bib .count b{font-family:var(--display);font-size:clamp(2.2rem,8vw,3.4rem);line-height:1;display:block}
-.bib .bar{grid-column:1/-1;height:8px;background:var(--surface-2);border-radius:4px;overflow:hidden}
-.bib .bar i{display:block;height:100%;background:var(--ok)}
-.bib .foot{grid-column:1/-1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.85rem;color:var(--muted)}
-.note{background:var(--surface-2);border:1px dashed var(--line);border-radius:10px;padding:10px 14px;font-size:.88rem;color:var(--muted)}
-.note b{color:var(--fg)}
+/* Kopf und Navigation */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px 4px}
+.brand{font-family:var(--display);font-weight:700;font-size:1.15rem;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block}
+nav.tabs{display:flex;gap:2px;background:var(--surface-2);border-radius:999px;padding:4px}
+nav.tabs button{border:0;background:transparent;padding:7px 16px;color:var(--muted);display:flex;align-items:center;gap:7px}
+nav.tabs button[aria-selected="true"]{background:var(--surface);color:var(--fg)}
+nav.tabs svg{width:18px;height:18px;flex:none}
+@media (max-width:700px){
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;border-radius:0;background:var(--surface);border-top:1px solid var(--line);
+    padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));justify-content:space-around}
+  nav.tabs button{flex-direction:column;gap:2px;font-size:.7rem;padding:6px 4px;flex:1;border-radius:12px}
+  nav.tabs button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent)}
+  body{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+}
+.sync{font-size:.78rem;color:var(--muted)}
 
-nav.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px;overflow-x:auto;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
-nav.tabs button{border:0;background:transparent;flex:1;white-space:nowrap;padding:8px 10px;color:var(--muted)}
-nav.tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg)}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.panel{display:flex;flex-direction:column;gap:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card.flat{background:transparent;border:0;padding:0}
+.cards2{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.note{background:var(--accent-soft);border-radius:var(--r-s);padding:12px 16px;font-size:.9rem;color:var(--fg)}
 
-.panel{display:flex;flex-direction:column;gap:14px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+/* Übersicht */
+.hello{display:flex;flex-direction:column;gap:6px;padding-top:12px}
+.race{display:grid;grid-template-columns:1fr auto;gap:6px 20px;align-items:end}
+.race .days{font-family:var(--display);font-weight:600;font-size:clamp(2.4rem,9vw,3.4rem);line-height:1;letter-spacing:-.03em;text-align:right}
+.race .days small{display:block;font-size:.8rem;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:4px}
+.track{grid-column:1/-1;height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;margin-top:10px}
+.track i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.racefoot{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
+.task{display:grid;grid-template-columns:26px 44px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.task .d{font-family:var(--display);font-weight:600;font-size:.85rem;line-height:1.15}
+.task .d small{display:block;font-family:var(--body);font-weight:400;color:var(--muted);font-size:.72rem}
+.task.today .d{color:var(--accent)}
+.task .t{min-width:0}
+.task .t b{font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task .t span{font-size:.8rem;color:var(--muted)}
+.task.done .t b{color:var(--muted);text-decoration:line-through}
+.task .dot{width:8px;height:8px;border-radius:50%;background:var(--c)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ok);margin:0;padding:0}
+.stat-big{font-family:var(--display);font-weight:600;font-size:2.4rem;line-height:1;letter-spacing:-.03em}
+.stat-big small{font-size:1rem;color:var(--muted);font-weight:500;margin-left:4px;letter-spacing:0}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.kv div{display:flex;flex-direction:column;gap:2px}
+.kv b{font-family:var(--display);font-weight:600;font-size:1.15rem}
+.kv span{font-size:.78rem;color:var(--muted)}
+.meter{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok)}
+.mini svg{display:block;width:100%;height:auto}
+.next{display:flex;gap:14px;align-items:center}
+.next .bar{width:4px;align-self:stretch;border-radius:2px;background:var(--c)}
 
-/* Woche */
-.weekhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.phase{display:inline-block;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
-.day{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:start}
-.day .dl{font-family:var(--display);font-weight:700;font-size:1.1rem;line-height:1.1;padding-top:12px}
-.day .dl small{display:block;font-family:var(--body);font-weight:400;font-size:.75rem;color:var(--muted)}
-.day.today .dl{color:var(--accent)}
-.day .stack{display:flex;flex-direction:column;gap:8px;min-width:0}
-.rest{color:var(--muted);font-size:.88rem;padding:12px 0;border-top:1px dashed var(--line)}
-.sess{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c,var(--easy));border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:28px 1fr;gap:10px;min-width:0}
-.sess.t-easy{--c:var(--easy)}.sess.t-interval,.sess.t-tempo{--c:var(--quality)}.sess.t-long{--c:var(--long)}.sess.t-strength{--c:var(--strength)}.sess.t-hyrox{--c:var(--hyrox)}.sess.t-race{--c:var(--race)}
-.sess input[type=checkbox]{width:22px;height:22px;accent-color:var(--ok);margin-top:2px}
-.sess.done h4{text-decoration:line-through;text-decoration-color:var(--muted)}
-.sess .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);align-items:center}
-.tag{font-weight:600;color:var(--c);text-transform:uppercase;letter-spacing:.08em;font-size:.72rem}
-.sess ul{margin:6px 0 0;padding-left:18px;font-size:.9rem}
-.sess details summary{cursor:pointer;font-size:.85rem;color:var(--muted);margin-top:4px}
-.sess .log{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
-.actual{font-size:.82rem;color:var(--ok);font-weight:500}
-.sumrow{display:flex;gap:18px;flex-wrap:wrap;font-size:.9rem}
-.sumrow b{font-family:var(--display);font-size:1.4rem}
+/* Trainingsarten */
+.t-easy{--c:var(--easy)}.t-interval,.t-tempo{--c:var(--quality)}.t-long{--c:var(--long)}.t-strength{--c:var(--strength)}.t-hyrox{--c:var(--hyrox)}.t-race{--c:var(--race)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-size:.68rem}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+
+/* Einheiten */
+.dayhead{display:flex;align-items:baseline;gap:10px;padding:6px 2px 0}
+.dayhead h3{font-size:.95rem}
+.dayhead span{font-size:.8rem;color:var(--muted)}
+.sess{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;grid-template-columns:26px 1fr;gap:12px;min-width:0}
+.sess.done h4{color:var(--muted);text-decoration:line-through}
+.sess .meta{display:flex;gap:10px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);align-items:center}
+.sess h4{margin-top:4px}
+.sess ul{margin:8px 0 0;padding-left:18px;font-size:.9rem;color:var(--fg)}
+.sess li{margin-bottom:2px}
+.sess details summary{cursor:pointer;font-size:.84rem;color:var(--accent);margin-top:6px;list-style:none}
+.sess details summary::-webkit-details-marker{display:none}
+.sess details[open] summary{margin-bottom:4px}
+.sess .log{display:flex;flex-direction:column;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.actual{font-size:.82rem;color:var(--ok);font-weight:500;margin-top:4px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.empty{color:var(--muted);text-align:center;padding:28px 10px}
 
 /* Plan */
 .chart{overflow-x:auto}
 .chart svg{display:block;min-width:520px;width:100%;height:auto}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
 .tablewrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:.88rem}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
-tr.cur td{background:var(--surface-2);font-weight:600}
-td button{padding:3px 10px;font-size:.82rem}
-.paces{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.paces div{background:var(--surface-2);border-radius:8px;padding:8px 10px}
-.paces span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-.paces b{font-family:var(--mono);font-size:1.05rem}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600}
+tr.cur td{color:var(--accent);font-weight:600}
+td button{padding:4px 12px;font-size:.8rem}
+.paces{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.paces div{background:var(--surface-2);border-radius:var(--r-s);padding:10px 12px}
+.paces span{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.paces b{font-family:var(--display);font-weight:600;font-size:1.1rem}
+.phase{display:inline-block;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
+.day{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:start}
+.day .dl{font-family:var(--display);font-weight:600;padding-top:14px}
+.day .dl small{display:block;font-family:var(--body);font-weight:400;font-size:.75rem;color:var(--muted)}
+.day.today .dl{color:var(--accent)}
+.rest{color:var(--muted);font-size:.88rem;padding:14px 0}
 
+/* Einstellungen */
+.section-nav{display:flex;gap:8px;flex-wrap:wrap}
+.section-nav button{font-size:.85rem;padding:6px 14px}
+.section-nav button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.goalpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.goalpick label{position:relative;display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--line);border-radius:var(--r-s);cursor:pointer;background:var(--surface)}
+.goalpick input{position:absolute;opacity:0;pointer-events:none}
+.goalpick b{font-family:var(--display);font-weight:600}
+.goalpick span{font-size:.78rem;color:var(--muted)}
+.goalpick label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.goalpick label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
-code{font-family:var(--mono);font-size:.85em;background:var(--surface-2);padding:1px 5px;border-radius:4px;word-break:break-all}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:500;z-index:20;max-width:calc(100% - 32px)}
+code{font-size:.85em;background:var(--surface-2);padding:1px 6px;border-radius:5px;word-break:break-all}
 .status{font-size:.82rem;color:var(--muted)}
-.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.78rem;font-weight:600;background:var(--surface-2);border:1px solid var(--line)}
-.pill.ok{color:var(--ok);border-color:var(--ok)}
-@media (max-width:480px){.day{grid-template-columns:1fr}.day .dl{padding-top:0;display:flex;gap:8px;align-items:baseline}.day .dl small{display:inline}}
-@media (prefers-reduced-motion:no-preference){.bib .bar i{transition:width .4s ease}}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.76rem;font-weight:600;background:var(--surface-2);color:var(--muted)}
+.pill.ok{background:var(--accent-soft);color:var(--ok)}
+details.more summary{cursor:pointer;font-family:var(--display);font-weight:600;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:" +";color:var(--muted)}
+details.more[open] summary::after{content:" –"}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:500;z-index:30;max-width:calc(100% - 32px);font-size:.9rem}
+@media (max-width:700px){.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+.auth{max-width:420px;width:100%;margin:8vh auto 0;display:flex;flex-direction:column;gap:20px}
+@media (max-width:480px){.day{grid-template-columns:1fr}.day .dl{padding-top:0;display:flex;gap:8px;align-items:baseline}.day .dl small{display:inline}.task{grid-template-columns:26px 40px 1fr}.task .dot{display:none}}
+@media (prefers-reduced-motion:no-preference){.track i,.meter i{transition:width .4s ease}}
 </style>
 
 <div class="wrap" id="app">
-  <div class="bib" id="bib">
-    <div><div class="eyebrow">Zielform · Trainingsplan</div><div class="goal">Lädt …</div></div>
-  </div>
+  <header class="top"><div class="brand"><i></i>Zielform</div></header>
+  <p class="muted">Lädt …</p>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -133,6 +194,7 @@ const mondayOf=d=>addDays(d,-((d.getDay()+6)%7));
 const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const r05=v=>Math.round(v*2)/2;
+const kmStr=v=>String(v).replace('.',',');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtDate=s=>{const d=parseISO(s);return WD[(d.getDay()+6)%7]+', '+d.getDate()+'. '+MONTHS[d.getMonth()]};
 const fmtPace=sec=>Math.floor(sec/60)+':'+pad(Math.round(sec%60));
@@ -148,8 +210,8 @@ function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t
    - Tempi per Riegel-Formel (t2 = t1·(d2/d1)^1.06) aus der Ziel- bzw. Referenzzeit.
    - Plan dauert höchstens 24 Wochen; bei mehr Zeit beginnt er 24 Wochen vor dem Wettkampf. */
 const GOALS={
-  marathon:{label:'Marathon',km:42.195,peakF:1.6,peakMin:45,peakMax:85,longShare:.32,longMax:32,taper:3,refLabel:'Zielzeit Marathon (h:mm:ss)',refDefault:'3:45:00'},
-  half:{label:'Halbmarathon',km:21.0975,peakF:1.5,peakMin:30,peakMax:60,longShare:.3,longMax:20,taper:2,refLabel:'Zielzeit Halbmarathon (h:mm:ss)',refDefault:'1:50:00'},
+  marathon:{label:'Marathon',km:42.195,peakF:1.6,peakMin:45,peakMax:85,longShare:.42,longMax:32,taper:3,refLabel:'Zielzeit Marathon (h:mm:ss)',refDefault:'3:45:00'},
+  half:{label:'Halbmarathon',km:21.0975,peakF:1.5,peakMin:30,peakMax:60,longShare:.34,longMax:20,taper:2,refLabel:'Zielzeit Halbmarathon (h:mm:ss)',refDefault:'1:50:00'},
   ten:{label:'10 km',km:10,peakF:1.4,peakMin:25,peakMax:50,longShare:.28,longMax:16,taper:1,refLabel:'Zielzeit 10 km (h:mm:ss)',refDefault:'0:50:00'},
   hyrox:{label:'Hyrox',km:8,refKm:10,peakF:1.3,peakMin:20,peakMax:40,longShare:.3,longMax:14,taper:1,refLabel:'Aktuelle 10-km-Zeit (h:mm:ss)',refDefault:'0:52:00'}
 };
@@ -250,7 +312,12 @@ function buildPlan(p,old){
     q.forEach(s=>s.km=r05(clamp(vol*.18,6,14)));
     const e=items.filter(s=>s.km==null);
     const rest=vol-fixed-q.reduce((a,s)=>a+s.km,0);
-    e.forEach(s=>{s.km=r05(Math.max(5,rest/Math.max(1,e.length)));s.title='Lockerer Lauf '+s.km+' km'});
+    e.forEach(s=>{s.km=r05(Math.max(5,rest/Math.max(1,e.length)))});
+    // Der lange Lauf soll klar länger sein als die lockeren Läufe
+    const L=items.find(x=>x.type==='long'),maxE=Math.max(0,...e.map(x=>x.km));
+    if(L&&maxE>L.km*0.75){const nl=r05(Math.min(g.longMax,Math.max(L.km,maxE/0.75)));const diff=nl-L.km;L.km=nl;e.forEach(x=>{x.km=r05(Math.max(5,x.km-diff/e.length))})}
+    if(L)L.title='Langer Lauf '+kmStr(L.km)+' km';
+    e.forEach(s=>{s.title='Lockerer Lauf '+kmStr(s.km)+' km'});
     const nStr=ph==='Wettkampfwoche'?Math.min(1,+p.strengthDays||0):clamp(+p.strengthDays||0,0,3);
     STRENGTH_DAYS[nStr].forEach((d,i)=>{const s=strength(ph,i,p.goal,w);items.push(Object.assign({day:ph==='Wettkampfwoche'?0:d},s))});
     // Wettkampf
@@ -290,7 +357,7 @@ function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{if(CLOUD){lsSet('zielform.cal',JSON.stringify(S.cal||{}));queueFlush();return}const json=JSON.stringify(S);lsSet(LS,json);store.save(json)},400)}
-function freshState(p){const plan=buildPlan(p,null);return{v:1,profile:p,...plan,ui:{tab:'woche',week:curWeek(plan)},strava:{imports:[]}}}
+function freshState(p){const plan=buildPlan(p,null);return{v:1,profile:p,...plan,ui:{tab:'home',week:curWeek(plan)},strava:{imports:[]}}}
 function curWeek(plan){const t=iso(today());let i=plan.weeks.findIndex((w,k)=>{const n=plan.weeks[k+1];return w.start<=t&&(!n||n.start>t)});return Math.max(0,i)}
 
 async function initStore(){
@@ -466,14 +533,14 @@ async function loadCloud(keepUi){
   const ui=S&&S.ui, cal=lsJSON('zielform.cal');
   const {data:plans,error}=await sb.from('plans').select('*').eq('active',true).order('created_at',{ascending:false}).limit(1);
   if(error)throw error;
-  if(!plans.length){planId=null;S=freshState(exampleProfile());S.ui.tab='ziel';if(cal)S.cal=cal;return}
+  if(!plans.length){planId=null;S=freshState(exampleProfile());S.ui.tab='settings';S.ui.sec='ziel';if(cal)S.cal=cal;return}
   const p=plans[0];planId=p.id;
   const [a,b]=await Promise.all([sb.from('sessions').select('*').eq('plan_id',planId).order('date'),
     sb.from('strava_activities').select('*').order('date',{ascending:true}).limit(500)]);
   if(a.error)throw a.error;
   S={v:1,profile:{goal:p.goal,raceDate:p.race_date,refTime:p.ref_time||'',currentKm:+p.current_km,runDays:p.run_days,strengthDays:p.strength_days},
     weeks:p.weeks,start:p.start_date,sessions:a.data.map(fromRow).sort((x,y)=>x.date.localeCompare(y.date)||order(x.type)-order(y.type)),
-    ui:keepUi&&ui?ui:{tab:'woche',week:0},cal:cal||undefined,
+    ui:keepUi&&ui?ui:{tab:'home',week:0},cal:cal||undefined,
     strava:{imports:(b.data||[]).map(r=>({id:r.id,date:r.date,name:r.name,type:r.type,km:r.km==null?null:+r.km,min:r.min==null?null:+r.min,matched:r.matched_session}))}};
   if(!(keepUi&&ui))S.ui.week=curWeek(S);
 }
@@ -514,20 +581,19 @@ function authError(e){const m=(e&&e.message)||String(e);
   if(/rate limit/i.test(m))return'Zu viele Versuche. Bitte warte kurz und versuche es dann erneut.';
   return m}
 function viewAuth(){
-  const t={login:['Anmelden','Anmelden'],register:['Konto erstellen','Registrieren'],reset:['Passwort vergessen','Link senden'],newpw:['Neues Passwort','Passwort speichern']}[authMode];
-  return `<div class="bib"><div><div class="eyebrow">Zielform · Trainingsplan</div><div class="goal">Dein Ziel</div>
-      <div class="muted">Marathon, Halbmarathon, 10 km oder Hyrox. Plan erstellen, Einheiten abhaken, in den Kalender übernehmen.</div></div></div>
-    <form class="card" data-act="auth" style="max-width:440px;width:100%;margin:0 auto">
-      <h2>${t[0]}</h2>
+  const t={login:['Willkommen zurück','Anmelden'],register:['Konto erstellen','Registrieren'],reset:['Passwort vergessen','Link senden'],newpw:['Neues Passwort','Passwort speichern']}[authMode];
+  return `<div class="auth"><div class="brand"><i></i>Zielform</div>
+    <div><h1>${t[0]}</h1><p class="muted" style="margin-top:6px">Trainingsplan für Marathon, Halbmarathon, 10 km und Hyrox. Plan erstellen, Einheiten abhaken, in den Kalender übernehmen.</p></div>
+    <form class="card" data-act="auth">
       ${authMode!=='newpw'?`<label class="f">E-Mail<input type="email" id="au-email" name="email" autocomplete="email" required></label>`:''}
       ${authMode!=='reset'?`<label class="f">Passwort<input type="password" id="au-pw" name="password" autocomplete="${authMode==='login'?'current-password':'new-password'}" minlength="${authMode==='login'?1:8}" required></label>`:''}
       ${authMsg?`<p class="note">${esc(authMsg)}</p>`:''}
       <button class="primary" type="submit" ${authBusy?'disabled':''}>${authBusy?'Einen Moment …':t[1]}</button>
-      <div class="row" style="font-size:.88rem">
-        ${authMode==='login'?`<button type="button" data-act="authmode" data-m="register">Neues Konto erstellen</button><button type="button" data-act="authmode" data-m="reset">Passwort vergessen?</button>`
-          :authMode==='newpw'?'':`<button type="button" data-act="authmode" data-m="login">Zurück zur Anmeldung</button>`}
+      <div class="row" style="justify-content:space-between">
+        ${authMode==='login'?`<button type="button" class="ghost" data-act="authmode" data-m="register">Neues Konto erstellen</button><button type="button" class="ghost" data-act="authmode" data-m="reset">Passwort vergessen?</button>`
+          :authMode==='newpw'?'':`<button type="button" class="ghost" data-act="authmode" data-m="login">Zurück zur Anmeldung</button>`}
       </div>
-    </form>`;
+    </form></div>`;
 }
 
 /* ---------- Ansicht ---------- */
@@ -535,37 +601,118 @@ function stats(){
   const all=S.sessions, t=iso(today());const due=all.filter(s=>s.date<=t);
   return{total:all.length,done:all.filter(s=>s.done).length,due:due.length,dueDone:due.filter(s=>s.done).length};
 }
+const ICON=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const TABS=[['home','Übersicht',ICON('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>')],
+  ['units','Einheiten',ICON('<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>')],
+  ['plan','Plan',ICON('<path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/>')],
+  ['settings','Einstellungen',ICON('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>')]];
+const isRun=s=>RUN_TYPES.includes(s.type)||s.type==='hyrox';
+const doneKmOf=s=>s.done?((s.actual&&s.actual.km)||(isRun(s)?s.km||0:0)):0;
+const doneMinOf=s=>s.done?((s.actual&&s.actual.min)||s.min||0):0;
+const fmtKm=v=>(Math.round(v*10)/10).toLocaleString('de-DE');
+const fmtH=m=>Math.floor(m/60)+':'+pad(Math.round(m%60));
+function isoWeek(d){const x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=x.getUTCDay()||7;x.setUTCDate(x.getUTCDate()+4-n);const y=new Date(Date.UTC(x.getUTCFullYear(),0,1));return Math.ceil(((x-y)/DAY+1)/7)}
+function rangeStats(from,to){
+  const t=iso(today()),list=S.sessions.filter(s=>s.date>=from&&s.date<to),due=list.filter(s=>s.date<=t),done=list.filter(s=>s.done);
+  const extra=(S.strava.imports||[]).filter(a=>!a.matched&&a.date>=from&&a.date<to&&classify(a.type)==='run').reduce((a,x)=>a+(x.km||0),0);
+  return{list,planned:list.length,due:due.length,dueDone:due.filter(s=>s.done).length,done:done.length,
+    km:done.reduce((a,s)=>a+doneKmOf(s),0),extra,kmPlanned:list.filter(isRun).reduce((a,s)=>a+(s.km||0),0),
+    min:done.reduce((a,s)=>a+doneMinOf(s),0),strength:done.filter(s=>s.type==='strength'||s.type==='hyrox').length,
+    longest:Math.max(0,...done.filter(isRun).map(doneKmOf)),rate:due.length?Math.round(due.filter(s=>s.done).length/due.length*100):null};
+}
 function render(){
   const app=document.getElementById('app');
   if(CLOUD&&!authUser){app.innerHTML=viewAuth();return}
-  if(!S){app.innerHTML='<div class="bib"><div><div class="eyebrow">Zielform</div><div class="goal">Lädt …</div></div></div>';return}
-  const p=S.profile, g=GOALS[p.goal];
-  const days=Math.round((parseISO(p.raceDate)-today())/DAY), st=stats();
-  const pct=st.total?Math.round(st.done/st.total*100):0;
-  const tab=S.ui.tab;
-  app.innerHTML=`
-  <div class="bib">
-    <div><div class="eyebrow">Zielform · Startnummer ${esc(String(Math.abs(hash(p.raceDate+p.goal))%900+100))}</div><div class="goal">${esc(g.label)}</div>
-      <div class="muted">${esc(fmtDate(p.raceDate))} ${parseISO(p.raceDate).getFullYear()}${p.refTime&&p.goal!=='hyrox'?' · Ziel '+esc(p.refTime):''}</div></div>
-    <div class="count num"><b>${days>=0?days:0}</b><span class="muted">Tage bis zum Start</span></div>
-    <div class="bar" role="img" aria-label="${pct} Prozent erledigt"><i style="width:${pct}%"></i></div>
-    <div class="foot num"><span>${st.done} von ${st.total} Einheiten erledigt</span><span>Bis heute: ${st.dueDone}/${st.due}</span><span id="sync">${esc(syncMsg)}</span></div>
-  </div>
-  ${p.example?(CLOUD?`<div class="note"><b>Willkommen!</b> Du siehst einen Beispielplan. Lege unter „Ziel“ dein eigenes Ziel fest, dann wird dein Plan in deinem Konto gespeichert.</div>`
-    :`<div class="note"><b>Beispielplan.</b> Marathon in rund vier Monaten, 35 km pro Woche als Ausgangslage. Unter „Ziel“ stellst du dein eigenes Ziel ein.</div>`):''}
-  <nav class="tabs" role="tablist">${[['woche','Woche'],['plan','Plan'],['kalender','Kalender'],['strava','Strava'],['ziel','Ziel']].map(([k,l])=>`<button role="tab" data-act="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')}</nav>
-  <section class="panel">${tab==='woche'?viewWeek():tab==='plan'?viewPlan():tab==='kalender'?viewCal():tab==='strava'?viewStrava():viewGoal()}</section>`;
+  if(!S){app.innerHTML='<header class="top"><div class="brand"><i></i>Zielform</div></header><p class="muted">Lädt …</p>';return}
+  if(!TABS.some(t=>t[0]===S.ui.tab))S.ui.tab='home';
+  const p=S.profile, tab=S.ui.tab;
+  app.innerHTML=`<header class="top"><div class="brand"><i></i>Zielform</div>
+    <nav class="tabs" role="tablist" aria-label="Bereiche">${TABS.map(([k,l,ic])=>`<button role="tab" data-act="tab" data-tab="${k}" aria-selected="${tab===k}">${ic}<span>${l}</span></button>`).join('')}</nav></header>
+  ${p.example?`<div class="note">${CLOUD?'<b>Willkommen!</b> Du siehst einen Beispielplan. Lege unter „Einstellungen“ fest, wofür du trainierst, dann wird dein Plan in deinem Konto gespeichert.'
+    :'<b>Beispielplan:</b> Marathon in rund vier Monaten bei 35 km pro Woche. Unter „Einstellungen“ legst du dein eigenes Ziel fest.'}</div>`:''}
+  <section class="panel">${tab==='home'?viewHome():tab==='units'?viewUnits():tab==='plan'?viewPlan():viewSettings()}</section>
+  <p class="sync" id="sync">${esc(syncMsg)}</p>`;
 }
-function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return h}
+
+function taskRow(s){
+  const d=parseISO(s.date);
+  return `<div class="task t-${s.type} ${s.done?'done':''} ${s.date===iso(today())?'today':''}">
+    <input type="checkbox" id="tk-${s.id}" data-act="toggle" data-id="${s.id}" ${s.done?'checked':''} aria-label="${esc(s.title)} erledigt">
+    <div class="d">${WD[(d.getDay()+6)%7]}<small>${d.getDate()}.${d.getMonth()+1}.</small></div>
+    <div class="t"><b>${esc(s.title)}</b><span class="num">${TYPE_LABEL[s.type]}${s.km?' · '+fmtKm(s.km)+' km':''} · ca. ${s.min} min</span></div>
+    <i class="dot"></i></div>`;
+}
+function monthChart(m0,m1){
+  const bars=[];let w=mondayOf(m0);
+  while(w<m1){const a=iso(w<m0?m0:w),e=addDays(w,7),b=iso(e>m1?m1:e);const r=rangeStats(a,b);bars.push({kw:isoWeek(w),km:r.km+r.extra,plan:r.kmPlanned,cur:iso(mondayOf(today()))===iso(w)});w=e}
+  const max=Math.max(10,...bars.map(x=>Math.max(x.km,x.plan))),W=300,H=96,bw=W/bars.length,y=v=>H-18-(v/max)*(H-26);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Kilometer je Kalenderwoche in diesem Monat">`;
+  bars.forEach((x,i)=>{const cx=i*bw+bw/2,wd=Math.min(34,bw*.55);
+    s+=`<rect x="${cx-wd/2}" y="${y(x.plan)}" width="${wd}" height="${H-18-y(x.plan)}" rx="5" fill="var(--surface-2)"/>`;
+    if(x.km>0)s+=`<rect x="${cx-wd/2}" y="${y(x.km)}" width="${wd}" height="${H-18-y(x.km)}" rx="5" fill="var(--accent)" opacity="${x.cur?1:.7}"/>`;
+    s+=`<text x="${cx}" y="${H-4}" text-anchor="middle" font-size="10" fill="var(--muted)">KW ${x.kw}</text>`});
+  return s+'</svg>';
+}
+function viewHome(){
+  const p=S.profile,g=GOALS[p.goal],t=today(),ti=iso(t);
+  const days=Math.max(0,Math.round((parseISO(p.raceDate)-t)/DAY));
+  const W=S.weeks,wi=clamp(S.ui.week,0,W.length-1),wk=W[wi],cw=curWeek(S);
+  const span=parseISO(p.raceDate)-parseISO(S.start),planPct=span>0?Math.round(clamp((t-parseISO(S.start))/span,0,1)*100):0;
+  const h=new Date().getHours(),greet=h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend';
+  const mon=mondayOf(t),ws=rangeStats(iso(mon),iso(addDays(mon,7)));
+  const m0=new Date(t.getFullYear(),t.getMonth(),1),m1=new Date(t.getFullYear(),t.getMonth()+1,1),ms=rangeStats(iso(m0),iso(addDays(t,1)));
+  const wkEnd=iso(addDays(parseISO(wk.start),7)),wkList=S.sessions.filter(s=>s.date>=wk.start&&s.date<wkEnd);
+  const wkDone=wkList.filter(s=>s.done).length;
+  const next=S.sessions.find(s=>s.date>=ti&&!s.done);
+  const monthName=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][t.getMonth()];
+  return `<div class="hello"><span class="label">${esc(WD[(t.getDay()+6)%7])}, ${t.getDate()}. ${monthName}</span><h1>${greet}.</h1></div>
+  <div class="card"><div class="race">
+      <div><span class="label">Dein Ziel</span><h2 style="font-size:1.5rem;margin-top:4px">${esc(g.label)}</h2>
+        <p class="muted">${esc(fmtDate(p.raceDate))} ${parseISO(p.raceDate).getFullYear()}${p.refTime&&p.goal!=='hyrox'?' · Zielzeit '+esc(p.refTime):''}</p></div>
+      <div class="days num">${days}<small>Tage</small></div>
+      <div class="track" role="img" aria-label="${planPct} Prozent des Plans vergangen"><i style="width:${planPct}%"></i></div>
+      <div class="racefoot num"><span>Woche ${cw+1} von ${W.length} · ${esc(W[cw].phase)}</span><span>${planPct} % des Wegs</span></div>
+  </div></div>
+  <div class="card">
+    <div class="head"><div><span class="label">Aufgaben</span><h2>${wk.start===iso(mondayOf(t))?'Diese Woche':wk.start===iso(addDays(mondayOf(t),7))?'Nächste Woche':'Woche '+(wi+1)} <span class="muted num" style="font-weight:500">· ${wkDone}/${wkList.length}</span></h2></div>
+      <div class="row"><button class="icon" data-act="wk" data-d="-1" ${wi===0?'disabled':''} aria-label="Vorige Woche">‹</button>${wi!==cw?'<button data-act="wk" data-d="0">Heute</button>':''}<button class="icon" data-act="wk" data-d="1" ${wi===W.length-1?'disabled':''} aria-label="Nächste Woche">›</button></div></div>
+    <div class="meter" role="img" aria-label="${wkDone} von ${wkList.length} erledigt"><i style="width:${wkList.length?Math.round(wkDone/wkList.length*100):0}%"></i></div>
+    <div>${wkList.length?wkList.map(taskRow).join(''):'<p class="empty">In dieser Woche ist nichts geplant.</p>'}</div>
+    <div class="row"><button class="ghost" data-act="tab" data-tab="units">Alle Details unter Einheiten ›</button></div>
+  </div>
+  <div class="cards2">
+    <div class="card"><span class="label">Woche bisher · KW ${isoWeek(t)}</span>
+      <div class="stat-big num">${fmtKm(ws.km+ws.extra)}<small>von ${fmtKm(ws.kmPlanned)} km</small></div>
+      <div class="kv num">
+        <div><b>${ws.done}/${ws.planned}</b><span>Einheiten erledigt</span></div>
+        <div><b>${fmtH(ws.min)}</b><span>Trainingszeit (h:mm)</span></div>
+        <div><b>${ws.strength}</b><span>Kraft und Hyrox</span></div>
+        <div><b>${ws.rate==null?'–':ws.rate+' %'}</b><span>Planerfüllung bis heute</span></div>
+      </div></div>
+    <div class="card"><span class="label">${monthName} bisher</span>
+      <div class="stat-big num">${fmtKm(ms.km+ms.extra)}<small>km</small></div>
+      <div class="mini">${monthChart(m0,m1)}</div>
+      <div class="kv num">
+        <div><b>${ms.done}</b><span>Einheiten erledigt</span></div>
+        <div><b>${fmtH(ms.min)}</b><span>Trainingszeit (h:mm)</span></div>
+        <div><b>${ms.longest?fmtKm(ms.longest)+' km':'–'}</b><span>Längster Lauf</span></div>
+        <div><b>${ms.rate==null?'–':ms.rate+' %'}</b><span>Planerfüllung</span></div>
+      </div>
+      ${ms.extra?`<p class="status num">Davon ${fmtKm(ms.extra)} km aus ungeplanten Strava-Läufen.</p>`:''}</div>
+  </div>
+  ${next?`<div class="card t-${next.type}"><span class="label">Als Nächstes · ${next.date===ti?'heute':esc(fmtDate(next.date))}</span>
+    <div class="next"><span class="bar"></span><div><h3>${esc(next.title)}</h3><p class="muted num">${TYPE_LABEL[next.type]}${next.km?' · '+fmtKm(next.km)+' km':''} · ca. ${next.min} min</p>
+      ${(next.details||[]).length?`<p class="muted" style="font-size:.88rem;margin-top:4px">${esc(next.details[0])}</p>`:''}</div></div></div>`:''}`;
+}
 
 function sessCard(s){
   const a=s.actual;
   return `<article class="sess t-${s.type} ${s.done?'done':''}">
     <input type="checkbox" id="chk-${s.id}" data-act="toggle" data-id="${s.id}" ${s.done?'checked':''} aria-label="${esc(s.title)} erledigt">
     <div style="min-width:0">
-      <div class="meta"><span class="tag">${TYPE_LABEL[s.type]}</span><span class="num">${s.km?s.km+' km · ':''}ca. ${s.min} min</span>${s.custom?'<span class="pill">eigene</span>':''}</div>
+      <div class="meta"><span class="tag">${TYPE_LABEL[s.type]}</span><span class="num">${s.km?fmtKm(s.km)+' km · ':''}ca. ${s.min} min</span>${s.custom?'<span class="pill">eigene</span>':''}</div>
       <h4>${esc(s.title)}</h4>
-      ${a?`<div class="actual num">Erledigt${a.km?': '+a.km+' km':''}${a.min?' in '+a.min+' min':''}${a.rpe?' · Anstrengung '+a.rpe+'/10':''}${a.source?' · '+esc(a.source):''}${a.note?' · '+esc(a.note):''}</div>`:''}
+      ${a?`<div class="actual num">Erledigt${a.km?': '+fmtKm(a.km)+' km':''}${a.min?' in '+a.min+' min':''}${a.rpe?' · Anstrengung '+a.rpe+'/10':''}${a.source?' · '+esc(a.source):''}${a.note?' · '+esc(a.note):''}</div>`:''}
       <details><summary>Ablauf und Eintrag</summary>
         <ul>${(s.details||[]).map(d=>`<li>${esc(d)}</li>`).join('')}</ul>
         <form class="log" data-act="log" data-id="${s.id}">
@@ -581,33 +728,42 @@ function sessCard(s){
       </details>
     </div></article>`;
 }
-function viewWeek(){
-  const W=S.weeks, i=clamp(S.ui.week,0,W.length-1), wk=W[i], mon=parseISO(wk.start), t=iso(today());
+function dayLabel(date){const ti=iso(today());return date===ti?'Heute':date===iso(addDays(today(),1))?'Morgen':fmtDate(date)}
+function groupByDay(list){const out=[];for(const s of list){const last=out[out.length-1];if(last&&last.date===s.date)last.items.push(s);else out.push({date:s.date,items:[s]})}return out}
+function viewUnits(){
+  const t=today(),ti=iso(t),horizon=S.ui.more||14,end=iso(addDays(t,horizon));
+  const open=S.sessions.filter(s=>s.date<ti&&s.date>=iso(addDays(t,-7))&&!s.done);
+  const up=S.sessions.filter(s=>s.date>=ti&&s.date<end);
+  const more=S.sessions.some(s=>s.date>=end);
+  const block=g=>`<div class="dayhead"><h3>${esc(dayLabel(g.date))}</h3><span>${g.date===ti||g.date===iso(addDays(t,1))?esc(fmtDate(g.date)):''}</span></div><div class="stack">${g.items.map(sessCard).join('')}</div>`;
+  return `<div class="head"><div><span class="label">Nächste ${horizon} Tage</span><h1>Einheiten</h1></div>
+      <button data-act="ics4w">Nächste 4 Wochen in den Kalender</button></div>
+    ${open.length?`<div class="card"><div class="head"><h2>Noch offen</h2><span class="status">aus den letzten 7 Tagen</span></div><div class="stack">${groupByDay(open).map(block).join('')}</div></div>`:''}
+    ${up.length?groupByDay(up).map(block).join(''):'<p class="empty">In den nächsten Tagen ist nichts geplant.</p>'}
+    ${more?'<div class="row" style="justify-content:center"><button data-act="more">Weitere 14 Tage anzeigen</button></div>':''}
+    <details class="card more"><summary>Eigene Einheit hinzufügen</summary>
+      <form data-act="add" style="display:flex;flex-direction:column;gap:14px;margin-top:14px">
+        <div class="grid">
+          <label class="f">Datum<input type="date" id="add-date" name="date" value="${ti}" required></label>
+          <label class="f">Art<select id="add-type" name="type">${Object.entries(TYPE_LABEL).filter(([k])=>k!=='race').map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label>
+          <label class="f">km<input type="number" step="0.5" min="0" id="add-km" name="km"></label>
+          <label class="f">Minuten<input type="number" min="0" id="add-min" name="min" value="45"></label>
+        </div>
+        <label class="f">Titel<input type="text" id="add-title" name="title" placeholder="z. B. Mobility 30 min" required></label>
+        <label class="f">Ablauf (eine Zeile pro Schritt)<textarea id="add-det" name="det" rows="2"></textarea></label>
+        <div class="row"><button class="primary" type="submit">Hinzufügen</button></div>
+      </form></details>`;
+}
+function viewWeekDetail(){
+  const W=S.weeks,i=clamp(S.ui.week,0,W.length-1),wk=W[i],mon=parseISO(wk.start),t=iso(today());
   const list=S.sessions.filter(s=>s.date>=wk.start&&s.date<iso(addDays(mon,7)));
-  const runKm=list.filter(s=>RUN_TYPES.includes(s.type)||s.type==='hyrox').reduce((a,s)=>a+(s.km||0),0);
-  const doneKm=list.filter(s=>s.done).reduce((a,s)=>a+((s.actual&&s.actual.km)||(RUN_TYPES.includes(s.type)?s.km||0:0)),0);
   let days='';
   for(let d=0;d<7;d++){const date=iso(addDays(mon,d)),ss=list.filter(s=>s.date===date);
     days+=`<div class="day ${date===t?'today':''}"><div class="dl">${WD[d]}<small>${addDays(mon,d).getDate()}. ${MONTHS[addDays(mon,d).getMonth()]}</small></div>
-      <div class="stack">${ss.length?ss.map(sessCard).join(''):'<div class="rest">Ruhetag oder Regeneration</div>'}</div></div>`}
-  return `<div class="card">
-    <div class="weekhead"><div><h2>Woche ${i+1} von ${W.length}</h2><span class="phase">${esc(wk.phase)}</span></div>
-      <div class="row"><button data-act="wk" data-d="-1" ${i===0?'disabled':''} aria-label="Vorige Woche">‹</button><button data-act="wk" data-d="0">Heute</button><button data-act="wk" data-d="1" ${i===W.length-1?'disabled':''} aria-label="Nächste Woche">›</button><button data-act="icsw">Woche in Kalender</button></div></div>
-    <div class="sumrow num"><span><b>${r05(runKm)}</b> km geplant</span><span><b>${Math.round(doneKm*10)/10}</b> km gelaufen</span><span><b>${list.filter(s=>s.done).length}/${list.length}</b> Einheiten</span></div>
-  </div>
-  <div class="card">${days}</div>
-  <form class="card" data-act="add">
-    <h3>Eigene Einheit hinzufügen</h3>
-    <div class="grid">
-      <label class="f">Datum<input type="date" id="add-date" name="date" value="${list.length?wk.start:t}" required></label>
-      <label class="f">Art<select id="add-type" name="type">${Object.entries(TYPE_LABEL).filter(([k])=>k!=='race').map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label>
-      <label class="f">km<input type="number" step="0.5" min="0" id="add-km" name="km"></label>
-      <label class="f">Minuten<input type="number" min="0" id="add-min" name="min" value="45"></label>
-    </div>
-    <label class="f">Titel<input type="text" id="add-title" name="title" placeholder="z. B. Mobility 30 min" required></label>
-    <label class="f">Ablauf (eine Zeile pro Schritt)<textarea id="add-det" name="det" rows="2"></textarea></label>
-    <div class="row"><button class="primary" type="submit">Hinzufügen</button></div>
-  </form>`;
+      <div class="stack">${ss.length?ss.map(sessCard).join(''):'<div class="rest">Ruhetag</div>'}</div></div>`}
+  return `<div class="card" id="weekdetail"><div class="head"><div><span class="phase">${esc(wk.phase)}</span><h2 style="margin-top:6px">Woche ${i+1} von ${W.length}</h2></div>
+      <div class="row"><button class="icon" data-act="wk" data-d="-1" ${i===0?'disabled':''} aria-label="Vorige Woche">‹</button><button data-act="wk" data-d="0">Heute</button><button class="icon" data-act="wk" data-d="1" ${i===W.length-1?'disabled':''} aria-label="Nächste Woche">›</button><button data-act="icsw">In den Kalender</button></div></div>
+    ${days}</div>`;
 }
 function viewPlan(){
   const W=S.weeks,P=paces(S.profile),t=iso(today()),cw=curWeek(S);
@@ -619,11 +775,13 @@ function viewPlan(){
   const phC={Grundlage:'var(--easy)',Aufbau:'var(--long)',Spitze:'var(--quality)',Tapering:'var(--strength)',Wettkampfwoche:'var(--race)'};
   let svg=`<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Wochenkilometer geplant und gelaufen">`;
   for(let v=0;v<=yTop;v+=yTop>60?20:10)svg+=`<line x1="${padL}" x2="${Wd-4}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${padL-6}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="var(--muted)">${v}</text>`;
-  per.forEach(w=>{const x=padL+w.i*bw+2;svg+=`<rect x="${x}" y="${y(w.km)}" width="${bw-4}" height="${H-padB-y(w.km)}" rx="2" fill="${phC[w.phase]}" opacity="${w.i===cw?1:.55}"/>`;
-    if(w.doneKm>0)svg+=`<rect x="${x+(bw-4)*.3}" y="${y(w.doneKm)}" width="${(bw-4)*.4}" height="${H-padB-y(w.doneKm)}" fill="var(--fg)"/>`;
+  per.forEach(w=>{const x=padL+w.i*bw+2;svg+=`<rect x="${x}" y="${y(w.km)}" width="${bw-4}" height="${H-padB-y(w.km)}" rx="4" fill="${phC[w.phase]}" opacity="${w.i===cw?1:.5}"/>`;
+    if(w.doneKm>0)svg+=`<rect x="${x+(bw-4)*.3}" y="${y(w.doneKm)}" width="${(bw-4)*.4}" height="${H-padB-y(w.doneKm)}" rx="2" fill="var(--fg)"/>`;
     if(per.length<=16||w.i%2===0)svg+=`<text x="${x+(bw-4)/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted)">${w.i+1}</text>`});
   svg+='</svg>';
-  return `<div class="card"><h2>Wochenumfang</h2>
+  return `<div class="head"><div><span class="label">${esc(GOALS[S.profile.goal].label)} · ${W.length} Wochen</span><h1>Plan</h1></div></div>
+  ${viewWeekDetail()}
+  <div class="card"><h2>Wochenumfang</h2>
     <div class="chart">${svg}</div>
     <div class="legend">${Object.entries(phC).map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join('')}<span><i style="background:var(--fg)"></i>gelaufen</span></div></div>
   ${P?`<div class="card"><h3>Deine Tempobereiche</h3><div class="paces num">
@@ -633,7 +791,7 @@ function viewPlan(){
     <div><span>Schwelle</span><b>${fmtPace(P.thr)}</b></div><div><span>5 km</span><b>${fmtPace(P.k5)}</b></div></div>
     <p class="muted" style="font-size:.82rem">min/km, berechnet aus ${S.profile.goal==='hyrox'?'deiner 10-km-Zeit':'deiner Zielzeit'}. Annahme: Riegel-Formel, gute Näherung bei ausreichendem Grundlagentraining.</p></div>`:''}
   <div class="card"><h3>Alle Wochen</h3><div class="tablewrap"><table class="num"><thead><tr><th>Woche</th><th>Start</th><th>Phase</th><th>km</th><th>Längster</th><th>Erledigt</th><th></th></tr></thead><tbody>
-    ${per.map(w=>`<tr class="${w.i===cw?'cur':''}"><td>${w.i+1}</td><td>${esc(fmtDate(w.start))}</td><td>${esc(w.phase)}</td><td>${w.km}</td><td>${w.long||'–'}</td><td>${w.done}/${w.n}</td><td><button data-act="goweek" data-w="${w.i}">Öffnen</button></td></tr>`).join('')}
+    ${per.map(w=>`<tr class="${w.i===cw?'cur':''}"><td>${w.i+1}</td><td>${esc(fmtDate(w.start))}</td><td>${esc(w.phase)}</td><td>${fmtKm(w.km)}</td><td>${w.long?fmtKm(w.long):'–'}</td><td>${w.done}/${w.n}</td><td><button data-act="goweek" data-w="${w.i}">Ansehen</button></td></tr>`).join('')}
   </tbody></table></div></div>`;
 }
 function viewCal(){
@@ -676,7 +834,7 @@ function viewStrava(){
         <div class="row"><button class="primary" data-act="stconnect">Mit Strava verbinden</button></div>${st&&st.error?`<p class="status">${esc(st.error)}</p>`:''}`;
   }else if(CLOUD){top=`<div class="note"><b>Strava-Login ist für diese Installation noch nicht eingerichtet.</b> Der Import per Datei funktioniert schon.</div>`}
   else{top=`<div class="note"><b>Der direkte Strava-Login funktioniert in der Web-App mit Konto.</b> Hier geht der Import per Datei.</div>`}
-  return `<div class="card"><div class="weekhead"><h2>Strava</h2>${st&&st.connected?'<span class="pill ok">verbunden</span>':'<span class="pill">nicht verbunden</span>'}</div>
+  return `<div class="card"><div class="head"><h2>Strava</h2>${st&&st.connected?'<span class="pill ok">verbunden</span>':'<span class="pill">nicht verbunden</span>'}</div>
     ${top}
     <h3>Aktivitäten aus Datei importieren</h3>
     <p class="muted">Strava-Datenexport herunterladen (Einstellungen › Mein Konto › „Konto herunterladen oder löschen“ › „Anfrage senden“). Aus der ZIP die Datei <code>activities.csv</code> hier auswählen.</p>
@@ -685,30 +843,40 @@ function viewStrava(){
   ${imp.length?`<div class="card"><h3>Zuletzt importiert</h3><div class="tablewrap"><table class="num"><thead><tr><th>Datum</th><th>Name</th><th>Art</th><th>km</th><th>Zugeordnet</th></tr></thead><tbody>
     ${imp.map(a=>`<tr><td>${a.date?esc(fmtDate(a.date)):''}</td><td>${esc(a.name)}</td><td>${esc(a.type)}</td><td>${a.km?Math.round(a.km*10)/10:'–'}</td><td>${a.matched?'ja':'ungeplant'}</td></tr>`).join('')}</tbody></table></div></div>`:''}`;
 }
+function viewSettings(){
+  const sec=S.ui.sec||'ziel';
+  const secs=[['ziel','Trainingsziel'],['kalender','Kalender'],['strava','Strava'],['konto',CLOUD?'Konto':'Daten']];
+  return `<div class="head"><div><span class="label">Einstellungen</span><h1>${esc(secs.find(x=>x[0]===sec)[1])}</h1></div></div>
+    <div class="section-nav" role="group" aria-label="Bereich">${secs.map(([k,l])=>`<button data-act="sec" data-sec="${k}" aria-pressed="${sec===k}">${l}</button>`).join('')}</div>
+    ${sec==='ziel'?viewGoal():sec==='kalender'?viewCal():sec==='strava'?viewStrava():viewAccount()}`;
+}
+const GOAL_HINT={marathon:'42,2 km',half:'21,1 km',ten:'Tempo und Grundlage',hyrox:'8 × 1 km + 8 Stationen'};
 function viewGoal(){
   const p=S.profile,g=GOALS[p.goal];
-  return `<form class="card" data-act="goal"><h2>Ziel einstellen</h2>
-    <p class="muted">Der Plan wird neu berechnet. Bereits erledigte Einheiten und eigene Einträge bleiben erhalten.</p>
+  return `<form class="card" data-act="goal">
+    <div><h2>Wofür trainierst du?</h2><p class="muted">Nach dem Speichern wird dein Plan neu berechnet. Erledigte und eigene Einheiten bleiben erhalten.</p></div>
+    <div class="goalpick" role="radiogroup" aria-label="Ziel">${Object.entries(GOALS).map(([k,v])=>`<label><input type="radio" name="goal" value="${k}" id="g-goal-${k}" data-act="goalsel" ${p.goal===k?'checked':''}><b>${v.label}</b><span>${GOAL_HINT[k]}</span></label>`).join('')}</div>
     <div class="grid">
-      <label class="f">Ziel<select id="g-goal" name="goal" data-act="goalsel">${Object.entries(GOALS).map(([k,v])=>`<option value="${k}" ${p.goal===k?'selected':''}>${v.label}</option>`).join('')}</select></label>
       <label class="f">Wettkampfdatum<input type="date" id="g-date" name="raceDate" value="${p.raceDate}" required></label>
       <label class="f" id="g-ref-l">${esc(g.refLabel)}<input id="g-ref" name="refTime" value="${esc(p.refTime||'')}" placeholder="${g.refDefault}"></label>
       <label class="f">Aktuelle km pro Woche<input type="number" id="g-km" name="currentKm" min="5" max="150" value="${p.currentKm}"></label>
       <label class="f">Lauftage pro Woche<select id="g-run" name="runDays">${[3,4,5,6].map(n=>`<option ${+p.runDays===n?'selected':''}>${n}</option>`).join('')}</select></label>
       <label class="f">Krafteinheiten pro Woche<select id="g-str" name="strengthDays">${[0,1,2,3].map(n=>`<option ${+p.strengthDays===n?'selected':''}>${n}</option>`).join('')}</select></label>
     </div>
-    <div class="row"><button class="primary" type="submit">Plan berechnen</button></div>
+    <div class="row"><button class="primary" type="submit">Plan anpassen</button></div>
   </form>
-  <div class="card"><h3>Wie der Plan entsteht</h3><ol class="steps">
-    <li>Der Plan beginnt in dieser Woche und endet am Wettkampftag, höchstens 24 Wochen.</li>
+  <details class="card more"><summary>Wie der Plan entsteht</summary><ol class="steps" style="margin-top:12px">
+    <li>Der Plan beginnt in dieser Woche (ab Freitag am nächsten Montag) und endet am Wettkampftag, höchstens 24 Wochen.</li>
     <li>Phasen: Grundlage, Aufbau, Spitze, dann Tapering (Marathon 3 Wochen, Halbmarathon 2, sonst 1).</li>
-    <li>Umfang steigt höchstens 10 % pro Woche, jede 4. Woche ist eine Entlastungswoche.</li>
-    <li>Hyrox ersetzt eine Tempoeinheit durch Kompromissläufe (Lauf plus Station) und eine Krafteinheit durch Stationstraining.</li>
-  </ol><p class="muted" style="font-size:.85rem">Allgemeine Trainingsvorgaben, kein Ersatz für ärztliche Abklärung oder einen persönlichen Coach.</p></div>
-  ${CLOUD?`<div class="card"><h3>Konto</h3><p>Angemeldet als <b>${esc(authUser.email||'')}</b></p>
+    <li>Der Umfang steigt höchstens 10 % pro Woche, jede 4. Woche ist eine Entlastungswoche.</li>
+    <li>Bei Hyrox ersetzen Kompromissläufe (Lauf plus Station) eine Tempoeinheit und Stationstraining eine Krafteinheit.</li>
+  </ol><p class="muted" style="font-size:.85rem;margin-top:8px">Allgemeine Trainingsvorgaben, kein Ersatz für ärztliche Abklärung oder einen persönlichen Coach.</p></details>`;
+}
+function viewAccount(){
+  return CLOUD?`<div class="card"><h2>Konto</h2><p>Angemeldet als <b>${esc(authUser.email||'')}</b></p>
     <div class="row"><button type="button" data-act="logout">Abmelden</button><button type="button" data-act="delacc">Konto löschen</button></div>
     <p class="status">Beim Löschen werden dein Konto, alle Pläne, Einheiten und die Strava-Verbindung endgültig entfernt.</p></div>`
-  :`<div class="card"><h3>Daten</h3><div class="row"><button type="button" data-act="reset">Alles zurücksetzen</button></div></div>`}`;
+  :`<div class="card"><h2>Daten</h2><p class="muted">Deine Daten liegen nur in diesem Browser.</p><div class="row"><button type="button" data-act="reset">Alles zurücksetzen</button></div></div>`;
 }
 
 /* ---------- Ereignisse ---------- */
@@ -716,10 +884,13 @@ const app=document.getElementById('app');
 app.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='FORM'||b.tagName==='SELECT'||(b.tagName==='INPUT'&&b.type!=='checkbox'))return;
   const a=b.dataset.act,id=b.dataset.id;
-  if(a==='tab'){S.ui.tab=b.dataset.tab;if(!CLOUD)save();render();if(S.ui.tab==='strava'&&CLOUD&&!stravaStatus)stravaRefreshStatus()}
+  if(a==='tab'){S.ui.tab=b.dataset.tab;if(!CLOUD)save();render();window.scrollTo(0,0);if(S.ui.tab==='settings'&&S.ui.sec==='strava'&&CLOUD&&!stravaStatus)stravaRefreshStatus()}
+  else if(a==='sec'){S.ui.sec=b.dataset.sec;if(!CLOUD)save();render();if(S.ui.sec==='strava'&&CLOUD&&!stravaStatus)stravaRefreshStatus()}
+  else if(a==='more'){S.ui.more=(S.ui.more||14)+14;render()}
+  else if(a==='ics4w'){const ti=iso(today()),e=iso(addDays(today(),28));deliverICS(S.sessions.filter(s=>s.date>=ti&&s.date<e),'training-naechste-4-wochen')}
   else if(a==='toggle'){const s=S.sessions.find(x=>x.id===id);s.done=b.checked;if(!s.done&&s.actual&&s.actual.source!=='Strava')s.actual=null;touch(s.id);save();render()}
   else if(a==='wk'){const d=+b.dataset.d;S.ui.week=d===0?curWeek(S):clamp(S.ui.week+d,0,S.weeks.length-1);if(!CLOUD)save();render()}
-  else if(a==='goweek'){S.ui.week=+b.dataset.w;S.ui.tab='woche';if(!CLOUD)save();render();window.scrollTo(0,0)}
+  else if(a==='goweek'){S.ui.week=+b.dataset.w;if(!CLOUD)save();render();const wd=document.getElementById('weekdetail');if(wd)wd.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='ics1'){const s=S.sessions.find(x=>x.id===id);deliverICS([s],'training-'+s.date)}
   else if(a==='icsw'){const wk=S.weeks[S.ui.week];deliverICS(S.sessions.filter(s=>s.date>=wk.start&&s.date<iso(addDays(parseISO(wk.start),7))),'training-woche-'+(S.ui.week+1))}
   else if(a==='icsall'){deliverICS(calList(),'trainingsplan-'+S.profile.goal)}
@@ -742,7 +913,7 @@ app.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.act==='calopt'){S.cal=S.cal||{};S.cal[t.name]=t.type==='checkbox'?t.checked:t.name==='alarm'?+t.value:t.value;save()}
   else if(t.dataset.act==='goalsel'){const g=GOALS[t.value];document.getElementById('g-ref-l').firstChild.textContent=g.refLabel;const r=document.getElementById('g-ref');r.placeholder=g.refDefault;r.value=g.refDefault}
-  else if(t.dataset.act==='csv'&&t.files[0]&&S.profile.example&&CLOUD){toast('Lege zuerst unter „Ziel“ deinen Plan an');t.value=''}
+  else if(t.dataset.act==='csv'&&t.files[0]&&S.profile.example&&CLOUD){toast('Lege zuerst unter Einstellungen › Trainingsziel deinen Plan an');t.value=''}
   else if(t.dataset.act==='csv'&&t.files[0]){const fr=new FileReader();fr.onload=()=>importCSV(String(fr.result));fr.readAsText(t.files[0])}
 });
 app.addEventListener('submit',e=>{
@@ -759,7 +930,7 @@ app.addEventListener('submit',e=>{
     if(parseISO(p.raceDate)<today()){toast('Das Wettkampfdatum liegt in der Vergangenheit');return}
     if(p.refTime&&!parseTime(p.refTime)){toast('Zeit bitte als h:mm:ss eingeben, z. B. 3:45:00');return}
     const oldIds=S.profile.example?[]:S.sessions.map(x=>x.id);const plan=buildPlan(p,S.profile.example?null:S.sessions);Object.assign(S,{profile:p},plan);
-    const keep=new Set(plan.sessions.map(x=>x.id));oldIds.filter(i=>!keep.has(i)).forEach(drop);plan.sessions.forEach(x=>touch(x.id));touchPlan();S.strava=S.strava||{imports:[]};S.ui.week=curWeek(S);S.ui.tab='woche';save();render();
+    const keep=new Set(plan.sessions.map(x=>x.id));oldIds.filter(i=>!keep.has(i)).forEach(drop);plan.sessions.forEach(x=>touch(x.id));touchPlan();S.strava=S.strava||{imports:[]};S.ui.week=curWeek(S);S.ui.tab='home';save();render();window.scrollTo(0,0);
     toast('Plan für '+GOALS[p.goal].label+' berechnet: '+plan.weeks.length+' Wochen')}
 });
 
